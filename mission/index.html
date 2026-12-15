@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>المهمة الكبرى: شفرة المدارات — أُفق 4</title>
+<meta name="description" content="نشاط واقع معزز عبر المتصفح لتلاميذ الصف الثالث: تدور الكواكب حول الشمس فوق بطاقة مطبوعة، ويحلل التلميذ العلاقة بين بعد الكوكب عن الشمس وزمن دورته.">
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+#brief h1{font-size:clamp(30px,5vw,48px);font-weight:900}
+#brief .lead{color:var(--mute);margin:6px 0 14px}
+.goal{border:2px solid var(--orb);border-radius:20px;padding:14px 18px;background:var(--sp2);font-size:18px;font-weight:700;line-height:1.7}
+.goal small{display:block;color:var(--orb);font-size:14px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:14px 0;padding:0;list-style:none;counter-reset:s}
+.flow li{counter-increment:s;background:var(--sp2);border:1px solid var(--line);border-radius:14px;padding:10px;font-weight:700;font-size:15px}
+.flow li:before{content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--orb);color:#10213A;margin-inline-end:6px;font-weight:900}
+.flow li span{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.go{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.note{color:var(--mute);font-size:14px}
+a-scene{position:fixed!important;inset:0}
+#hud{position:fixed;inset:0;z-index:20;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:8px}
+#hud>*{pointer-events:auto}
+.panel{background:#0F1437E8;border:1px solid var(--line);border-radius:18px;padding:8px 12px;max-width:780px;margin:0 auto;width:100%}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.ptop b{color:var(--orb)}
+.pdots{display:flex;gap:4px}.pdots i{width:22px;height:7px;border-radius:5px;background:var(--sp3)}.pdots i.on{background:var(--orb)}.pdots i.cur{background:var(--sun)}
+#task{font-size:clamp(16px,2.5vw,20px);font-weight:700;margin:4px 0 0}
+#status{font-size:13px;color:var(--mute)}
+.ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.ctrl .btn{min-height:40px;padding:4px 14px;font-size:15px}
+.clock{font-weight:700;font-size:14px;color:var(--mid)}
+.laps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
+.laps span{font-size:12px;background:var(--sp);border-radius:8px;padding:2px 6px;display:flex;justify-content:space-between;gap:4px}.laps b{color:var(--mid)}
+.qopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px;margin-top:6px}
+.qopts button{min-height:46px;border-radius:12px;background:var(--sp);border:2px solid var(--line);font-weight:700;font-size:15px;padding:4px 8px}
+.qopts button.ok{border-color:var(--ok);background:#173D36}.qopts button.no{border-color:var(--no);background:#3D1A2A}.qopts button.done{border-color:var(--ok);opacity:.55}
+#hfb .fb{margin-top:6px;font-size:15px}
+table.ev{width:100%;border-collapse:collapse;font-size:14px;text-align:center;margin-top:6px}table.ev th{background:var(--sp3);padding:3px}table.ev td{border:1px solid var(--line);padding:3px}
+#scanHint{position:fixed;inset:0;z-index:15;display:grid;place-items:center;pointer-events:none}
+#scanHint div{border:4px dashed #5FE1E6AA;border-radius:24px;width:min(60vw,300px);aspect-ratio:1;display:grid;place-items:center;color:#5FE1E6;font-weight:900;text-align:center;padding:10px;background:#0F143755}
+#dG svg{width:84px;height:96px}#done{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#0F1437F2;padding:16px;overflow:auto}
+.cer{display:grid;gap:8px;text-align:start}.cer div{background:var(--sp);border-radius:12px;padding:8px 12px}.cer b{color:var(--orb)}
+</style>
+<script src="../lib/aframe-v1.4.2.min.js"></script>
+</head>
+<body>
+<section id="brief" class="wrap">
+  <div class="topbar" id="top"></div>
+  <h1>المهمة الكبرى: شفرة المدارات</h1>
+  <p class="lead">مختبر الملاحة الهولوغرافي · حاسوب سفينة «أُفق 4» لا يستطيع الانطلاق قبل أن تكتشف له شفرة المدارات.</p>
+  <div class="guide"><div id="g"></div><div class="goal"><small>هدف المهمة</small>أن تحلل العلاقة بين بُعد الكوكب عن الشمس والزمن اللازم لإكمال دورته حولها، بالاستناد إلى بيانات الكواكب في نشاط الواقع المعزز.</div></div>
+  <ol class="flow">
+    <li>توقّع<span>من يكمل دورته أولًا؟</span></li>
+    <li>السباق<span>شغّل الكواكب وراقب.</span></li>
+    <li>الأدلة<span>اجمع بطاقات البيانات.</span></li>
+    <li>النمط<span>رتّب وقارن وحلّل.</span></li>
+    <li>ادعاء ودليل وتبرير<span>اكتب الشفرة.</span></li>
+    <li>طبّق<span>على كوكب لم تدرسه.</span></li>
+  </ol>
+  <div class="go">
+    <button class="btn" id="goAR">ابدأ بالواقع المعزز</button>
+    <button class="btn ghost" id="go3D">لا توجد كاميرا؟ العرض ثلاثي الأبعاد (بديل)</button>
+    <a class="btn ghost" href="../recon/marker/card.html">بطاقة العلامة للطباعة</a>
+  </div>
+  <p class="note">استخدم «بطاقة البعثة» نفسها. العرض ثلاثي الأبعاد بديل للأجهزة التي لا تدعم الكاميرا، وليس تجربة واقع معزز. المسافات والأحجام مصغّرة، أما أزمنة الدوران فمتناسبة مع الحقيقة لكنها مسرّعة جدًا.</p>
+</section>
+
+<div id="stage"></div>
+<div id="scanHint" hidden><div>وجّه الكاميرا إلى<br>بطاقة البعثة</div></div>
+<div id="hud" hidden>
+  <div class="panel">
+    <div class="ptop"><b id="stepName"></b><div class="pdots" id="pdots"></div><span><button class="say" id="hSay"></button> <button class="say" id="hExit">خروج</button></span></div>
+    <div id="task"></div><div id="status"></div>
+  </div>
+  <div class="panel">
+    <div class="ctrl"><button class="btn" id="play">ابدأ السباق</button><button class="btn ghost" id="spd">السرعة ×1</button><button class="btn ghost" id="reset">من خط البداية</button><span class="clock" id="clock"></span></div>
+    <div class="laps" id="laps"></div>
+    <div id="hfb" aria-live="polite"></div><div id="hq"></div>
+    <div class="ctrl" style="justify-content:space-between"><button class="btn ghost" id="evBtn">جدول الأدلة</button><button class="btn" id="hNext" hidden>التالي</button></div>
+    <div id="ev" hidden></div>
+  </div>
+</div>
+<div id="done" hidden><div class="card" style="max-width:600px;text-align:center"><div id="dG"></div>
+  <h2 style="font-size:30px;font-weight:900;color:var(--orb);margin:6px 0">فُكّت شفرة المدارات!</h2>
+  <div class="cer" id="cer"></div>
+  <p style="color:var(--mute)">الآن «اختبار اعتماد الملاح الفضائي»: أجب عن 8 أسئلة من 10 على الأقل لتحصل على شارة الملاح.</p>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" href="check/">اختبار اعتماد الملاح الفضائي</a><button class="btn ghost" id="again">العودة إلى المختبر</button></div></div></div>
+
+<script src="../assets/ufuq.js"></script>
+<script>
+{
+const {$, esc, sfx, speak, hush, toast} = U;
+U.topbar($("top"), ""); $("g").innerHTML = U.guide("happy"); $("dG").innerHTML = U.guide("happy");
+
+/* زمن الدورة بالأيام: عطارد والأرض ونبتون من كتاب التلميذ ص36، والبقية من NASA Science */
+const PL = [
+  { n:"عطارد", c:"#B0A99F", s:.05, r:.45, P:88, t:"88 يومًا", src:"كتاب التلميذ ص36" },
+  { n:"الزهرة", c:"#E8C07D", s:.075, r:.62, P:225, t:"225 يومًا", src:"NASA" },
+  { n:"الأرض", c:"#2E86DE", s:.08, r:.80, P:365, t:"حوالي 365 يومًا (سنة)", src:"كتاب التلميذ ص36" },
+  { n:"المريخ", c:"#D35400", s:.065, r:.98, P:687, t:"687 يومًا (حوالي سنتين)", src:"NASA" },
+  { n:"المشتري", c:"#D9A066", s:.19, r:1.30, P:4333, t:"حوالي 12 سنة", src:"NASA" },
+  { n:"زحل", c:"#E5C98C", s:.16, r:1.62, P:10759, t:"حوالي 29 سنة", src:"NASA", ring:1 },
+  { n:"أورانوس", c:"#8FD3E8", s:.11, r:1.92, P:30687, t:"حوالي 84 سنة", src:"NASA" },
+  { n:"نبتون", c:"#3F6FD8", s:.11, r:2.20, P:60190, t:"حوالي 165 سنة", src:"كتاب التلميذ ص36" }
+];
+const KEY = "ufuq4-mission-v1";
+const S = U.load(KEY, { step:0, pred:null, ev:{}, q:{}, cer:{} });
+const save = () => U.save(KEY, S);
+
+AFRAME.registerComponent("face-cam", { init() { this.q = new THREE.Quaternion(); this.p = new THREE.Quaternion(); },
+  tick() { const cam = this.el.sceneEl.camera; if (!cam) return; cam.getWorldQuaternion(this.q); this.el.object3D.parent.getWorldQuaternion(this.p); this.el.object3D.quaternion.copy(this.p.invert().multiply(this.q)); } });
+function label(t, col = "#EEF1FF") {
+  const c = document.createElement("canvas"); c.width = 320; c.height = 80; const x = c.getContext("2d");
+  x.fillStyle = "#0F1437CC"; x.beginPath(); if (x.roundRect) x.roundRect(4, 4, 312, 72, 36); else x.rect(4, 4, 312, 72); x.fill();
+  x.fillStyle = col; x.font = "700 40px Cairo, Tahoma, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.direction = "rtl"; x.fillText(t, 160, 44); return c.toDataURL();
+}
+function systemHTML() {
+  let h = `<a-entity id="sys" scale=".5 .5 .5">
+    <a-sphere radius=".16" color="#FFB067" material="shader:flat" position="0 .16 0"></a-sphere>
+    <a-sphere radius=".24" color="#FF8A3D" material="shader:flat;opacity:.25;transparent:true" position="0 .16 0"></a-sphere>
+    <a-image face-cam src="${label("الشمس","#FFD166")}" width=".7" height=".175" position="0 .5 0"></a-image>
+    <a-box position="1.33 .01 0" width="2.0" height=".01" depth=".02" material="shader:flat;color:#FFD166;opacity:.8;transparent:true"></a-box>`;
+  PL.forEach((p,i) => {
+    h += `<a-ring radius-inner="${p.r - .012}" radius-outer="${p.r + .012}" rotation="-90 0 0" segments-theta="96" material="shader:flat;color:#5FE1E6;opacity:.5;transparent:true;side:double"></a-ring>
+      <a-entity id="pe${i}" position="${p.r} ${(p.s + .02).toFixed(3)} 0">
+        <a-sphere id="pl${i}" radius="${p.s}" color="${p.c}" material="emissive:${p.c};emissiveIntensity:.15;roughness:1"></a-sphere>
+        ${p.ring ? `<a-ring radius-inner="${p.s * 1.3}" radius-outer="${p.s * 2}" rotation="-70 0 0" material="color:#D8C08A;side:double;opacity:.85;transparent:true"></a-ring>` : ""}
+        <a-sphere class="clickable" data-i="${i}" radius="${Math.max(p.s * 1.6, .16)}" material="opacity:0;transparent:true;depthWrite:false"></a-sphere>
+        <a-image face-cam id="lb${i}" src="${label(p.n)}" width=".64" height=".16" position="0 ${(p.s + .14).toFixed(3)} 0"></a-image>
+      </a-entity>`;
+  });
+  return h + `</a-entity>`;
+}
+
+/* ---------- المحاكاة: كل كوكب يدور بزمن دورته الحقيقي (مسرّع) ---------- */
+let days = 0, running = false, speed = 1, last = 0, raf = 0, earthStop = false;
+const DPS = 60; // ×1 = 60 يومًا في الثانية
+function place() {
+  PL.forEach((p,i) => { const e = $("pe" + i); if (!e) return; const a = 2 * Math.PI * days / p.P; e.object3D.position.set(p.r * Math.cos(a), p.s + .02, -p.r * Math.sin(a)); });
+  $("clock").textContent = `مرّ: ${Math.floor(days)} يومًا (${(days / 365).toFixed(1)} سنة أرضية)`;
+  $("laps").innerHTML = PL.map(p => `<span>${p.n}<b>${Math.floor(days / p.P)}</b></span>`).join("");
+}
+function loop(t) {
+  if (!running) return; const dt = last ? Math.min((t - last) / 1000, .1) : 0; last = t; days += dt * DPS * speed;
+  if (earthStop && days >= 365) { days = 365; running = false; place(); playBtn(); onEarthLap(); return; }
+  place(); raf = requestAnimationFrame(loop);
+}
+function playBtn() { $("play").textContent = running ? "إيقاف" : days ? "تابع" : "ابدأ السباق"; }
+$("play").onclick = () => { running = !running; last = 0; sfx.tap(); if (running) raf = requestAnimationFrame(loop); playBtn(); };
+$("spd").onclick = () => { speed = speed === 1 ? 5 : speed === 5 ? 20 : 1; $("spd").textContent = "السرعة ×" + speed; };
+$("reset").onclick = () => { days = 0; running = false; place(); playBtn(); };
+
+let scene = null;
+async function launch(m) {
+  try { await document.fonts.load("700 40px Cairo"); } catch (e) {}
+  sfx.tap(); hush(); $("brief").hidden = true; $("hud").hidden = false; document.body.style.overflow = "hidden";
+  if (m === "ar") {
+    document.documentElement.style.background = "transparent"; document.body.style.background = "transparent";
+    if (!window.THREEx) { $("status").textContent = "جارٍ تحميل الواقع المعزز…"; await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "../lib/aframe-ar-3.4.5.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }).catch(() => toast("تعذّر تحميل مكتبة الواقع المعزز")); }
+    $("stage").innerHTML = `<a-scene embedded vr-mode-ui="enabled: false" renderer="logarithmicDepthBuffer: true; alpha: true; antialias: true"
+        arjs="sourceType: webcam; cameraParametersUrl: ../lib/camera_para.dat; debugUIEnabled: false; detectionMode: mono; trackingMethod: best">
+      <a-marker id="mk" type="pattern" url="../recon/marker/ufuq4.patt" smooth="true" smoothCount="6" emitevents="true">${systemHTML()}</a-marker>
+      <a-entity camera></a-entity></a-scene>`;
+    $("scanHint").hidden = false; $("status").textContent = "اسمح باستخدام الكاميرا، ثم وجّهها إلى بطاقة البعثة.";
+    setTimeout(() => { const mk = $("mk"); if (!mk) return;
+      mk.addEventListener("markerFound", () => { $("scanHint").hidden = true; $("status").textContent = "البطاقة مرئية. المس الكواكب على الشاشة."; });
+      mk.addEventListener("markerLost", () => { $("scanHint").hidden = false; $("status").textContent = "فُقدت البطاقة، وجّه الكاميرا إليها مرة أخرى."; }); }, 300);
+  } else {
+    const z = (innerWidth / innerHeight < 1 ? 3.3 * Math.min(1.6, .8 / (innerWidth / innerHeight)) : 3.3).toFixed(2);
+    $("stage").innerHTML = `<a-scene embedded vr-mode-ui="enabled: false" background="color: #0B0F2A" renderer="antialias: true">
+      <a-entity rotation="-50 0 0"><a-entity camera="fov: 60" position="0 0.15 ${z}" look-controls="enabled: false" wasd-controls="enabled: false"></a-entity></a-entity>
+      <a-entity light="type: ambient; intensity: .55"></a-entity><a-entity light="type: point; intensity: .9" position="0 .3 0"></a-entity>
+      <a-entity id="spin">${systemHTML()}</a-entity></a-scene>`;
+    $("status").textContent = "عرض ثلاثي الأبعاد (بديل): اسحب لتدوير النظام، والمس الكواكب.";
+    let down = false, x0 = 0, rot = 0;
+    $("stage").addEventListener("pointerdown", e => { down = true; x0 = e.clientX; });
+    addEventListener("pointermove", e => { if (!down) return; rot -= (e.clientX - x0) * .4; x0 = e.clientX; const sp = $("spin"); if (sp) sp.setAttribute("rotation", `0 ${rot} 0`); });
+    addEventListener("pointerup", () => down = false);
+  }
+  scene = $("stage").querySelector("a-scene");
+  const rc = new THREE.Raycaster(), ndc = new THREE.Vector2(); let px = 0, py = 0;
+  addEventListener("pointerdown", e => { px = e.clientX; py = e.clientY; }, true);
+  addEventListener("pointerup", e => {
+    if (!scene.canvas || e.target !== scene.canvas || Math.hypot(e.clientX - px, e.clientY - py) > 8) return;
+    const cam = scene.camera, r = scene.canvas.getBoundingClientRect();
+    cam.updateMatrixWorld(); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); rc.setFromCamera(ndc, cam);
+    const objs = [...scene.querySelectorAll(".clickable")].filter(el => { let o = el.object3D; while (o) { if (!o.visible) return false; o = o.parent; } return true; }).map(el => el.getObject3D("mesh")).filter(Boolean);
+    const hit = rc.intersectObjects(objs, false)[0]; if (hit && hit.object.el) onPlanet(+hit.object.el.dataset.i);
+  });
+  const ready = () => { place(); render(); };
+  scene.hasLoaded ? ready() : scene.addEventListener("loaded", ready);
+}
+$("goAR").onclick = () => { if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast("هذا المتصفح لا يدعم الكاميرا، سنفتح العرض ثلاثي الأبعاد."); return launch("3d"); } launch("ar"); };
+$("go3D").onclick = () => launch("3d");
+$("hExit").onclick = () => location.reload();
+$("hSay").innerHTML = U.sayIcon + "استمع"; $("hSay").onclick = () => speak($("task").textContent);
+$("evBtn").onclick = () => { $("ev").hidden = !$("ev").hidden; drawEv(); };
+
+/* ---------- خطوات المهمة (ادعاء – دليل – تبرير) ---------- */
+const STEPS = ["توقّع","السباق","الأدلة","النمط","الشفرة","طبّق"];
+const BOOK = [0, 2, 7];
+function fb(cls, m) { $("hfb").innerHTML = m ? `<div class="fb ${cls}">${esc(m)}</div>` : ""; }
+function opts(list, onPick) {
+  $("hq").innerHTML = `<div class="qopts">${list.map((o,j) => `<button data-j="${j}">${esc(o)}</button>`).join("")}</div>`;
+  $("hq").querySelector(".qopts").onclick = e => { const b = e.target.closest("button"); if (b && !b.classList.contains("done")) onPick(+b.dataset.j, b); };
+}
+function next(txt = "التالي") { $("hNext").hidden = false; $("hNext").textContent = txt; $("hNext").focus({ preventScroll: true }); }
+$("hNext").onclick = () => { S.step++; save(); fb(""); render(); };
+function mcq(q, key, then) {
+  $("task").textContent = q.t;
+  opts(q.o, (j, b) => { const ok = j === q.c; b.classList.add(ok ? "ok" : "no"); ok ? sfx.ok() : sfx.no(); fb(ok ? "ok" : "no", ok ? q.ok : (q.w && q.w[j]) || "فكّر مرة أخرى، وارجع إلى الأدلة.");
+    if (ok) { S.q[key] = j; save(); $("hq").querySelectorAll("button").forEach(x => x.classList.add("done")); setTimeout(then, 1500); } });
+}
+
+function render() {
+  $("stepName").textContent = `المرحلة ${Math.min(S.step + 1, 6)} من 6: ${STEPS[Math.min(S.step, 5)]}`;
+  $("pdots").innerHTML = STEPS.map((s,j) => `<i class="${j < S.step ? "on" : j === S.step ? "cur" : ""}"></i>`).join("");
+  $("hq").innerHTML = ""; $("hNext").hidden = true; earthStop = false;
+  const st = S.step;
+  if (st === 0) {
+    $("task").textContent = "توقّع قبل السباق: إذا انطلقت الكواكب كلها من خط البداية معًا، أيها يكمل دورته حول الشمس أولًا؟";
+    opts(["الكوكب الأقرب إلى الشمس","الكوكب الأبعد عن الشمس","تكمل دوراتها معًا"], (j, b) => { S.pred = j; save(); sfx.tap();
+      $("hq").querySelectorAll("button").forEach(x => x.classList.toggle("ok", x === b));
+      fb("hint", "سجّلنا توقعك. سنتحقق منه في السباق؛ العالِم يختبر توقعه بالأدلة."); next("إلى السباق"); });
+  }
+  if (st === 1) {
+    if (S.q.lap === undefined) { days = 0; place(); playBtn(); earthStop = true;
+      $("task").textContent = "اضغط «ابدأ السباق» وراقب الكواكب. سيتوقف السباق عندما تكمل الأرض دورة واحدة.";
+      fb("hint", "راقب عدّاد الدورات أسفل الشاشة."); }
+    else lapQ2();
+  }
+  if (st === 2) {
+    const n = Object.keys(S.ev).length, book = BOOK.every(i => S.ev[i]);
+    $("task").textContent = `اجمع الأدلة: المس الكواكب لتقرأ بطاقات بياناتها. اجمع عطارد والأرض ونبتون، وكوكبين آخرين على الأقل. (${n} من 5)`;
+    if (n >= 5 && book) { fb("ok", "جمعت أدلة كافية! افتح «جدول الأدلة» لتراها مرتبة."); next(); $("ev").hidden = false; drawEv(); }
+  }
+  if (st === 3) patternStep();
+  if (st === 4) cerStep();
+  if (st === 5) applyStep();
+  if (st > 5) finish();
+}
+function onEarthLap() {
+  sfx.ok(); fb("ok", "أكملت الأرض دورة واحدة، أي سنة كاملة (حوالي 365 يومًا).");
+  mcq({ t:"انظر إلى العدّاد: كم دورة أكمل عطارد بينما أكملت الأرض دورة واحدة؟", o:["دورة واحدة","حوالي 4 دورات","لم يكمل أي دورة"], c:1,
+        ok:"صحيح! عطارد يحتاج 88 يومًا فقط، فيكمل حوالي 4 دورات في السنة الواحدة.", w:["انظر إلى رقم عطارد في العدّاد: إنه أكبر من 1.",null,"عطارد أكمل عدة دورات؛ انظر إلى العدّاد."] }, "lap", lapQ2);
+}
+function lapQ2() {
+  mcq({ t:"وماذا عن المشتري؟ هل أكمل دورة واحدة عندما أكملت الأرض دورتها؟", o:["نعم، أكمل دورة","لا، لم يكمل حتى دورة واحدة"], c:1,
+        ok:"صحيح! المشتري ما زال في أول مداره. يمكنك تشغيل السباق بسرعة أكبر لتراه.", w:["انظر إلى رقم المشتري في العدّاد: ما زال 0."] }, "lap2", () => {
+    const pr = S.pred === 0 ? "توقعك كان صحيحًا!" : "توقعك يختلف عما رأيت، وهذا جيد: الأدلة تصحح أفكارنا.";
+    fb("ok", `${pr} الكوكب الأقرب (عطارد) أكمل دورته أولًا.`); next("إلى جمع الأدلة"); });
+}
+function onPlanet(i) {
+  const p = PL[i]; sfx.tap();
+  if (S.step === 2 && !S.ev[i]) { S.ev[i] = 1; save(); const e = $("pl" + i); if (e) e.setAttribute("material", `emissive:#5FE1E6;emissiveIntensity:.25`); }
+  $("hfb").innerHTML = `<div class="fb"><b>${p.n}</b> — ترتيبه من الشمس: ${i + 1} · زمن دورته حول الشمس: <b>${p.t}</b> <span style="color:var(--mute);font-size:12px">(${p.src})</span></div>`;
+  if (S.step === 2) { render(); if (!$("ev").hidden) drawEv(); }
+}
+function drawEv() {
+  const rows = PL.map((p,i) => [p,i]).filter(([p,i]) => S.ev[i]);
+  $("ev").innerHTML = rows.length ? `<table class="ev"><tr><th>الكوكب</th><th>ترتيبه من الشمس</th><th>زمن دورته</th></tr>${rows.map(([p,i]) => `<tr><td>${p.n}</td><td>${i + 1}</td><td>${p.t}</td></tr>`).join("")}</table>` : `<p class="note">لم تجمع أدلة بعد.</p>`;
+}
+/* المرحلة 4: رتّب بطاقات الأدلة حسب زمن الدورة ثم استنتج النمط */
+function patternStep() {
+  const ids = PL.map((p,i) => i).filter(i => S.ev[i]), order = [...ids].sort((a,b) => PL[a].P - PL[b].P);
+  if (S.q.sorted === undefined) {
+    let k = 0; $("task").textContent = "حلّل الأدلة: المس الكواكب في الأزرار من الأقصر زمن دورة إلى الأطول. انتبه إلى الوحدات (أيام وسنوات)!";
+    const shuffled = [...ids].sort(() => Math.random() - .5);
+    $("hq").innerHTML = `<div class="qopts">${shuffled.map(i => `<button data-i="${i}">${PL[i].n}: ${PL[i].t}</button>`).join("")}</div>`;
+    $("hq").querySelector(".qopts").onclick = e => { const b = e.target.closest("button"); if (!b || b.classList.contains("done")) return; const i = +b.dataset.i;
+      if (i === order[k]) { b.classList.add("done"); b.textContent = `${k + 1}. ${PL[i].n}`; k++; sfx.tap(); fb("ok", `${PL[i].n} صحيح.`);
+        if (k === order.length) { S.q.sorted = 1; save(); sfx.ok(); fb("ok", "رتّبتها حسب زمن الدورة: " + order.map(i => PL[i].n).join(" ← ") + ". قارن هذا الترتيب بترتيب الكواكب من الشمس في جدول الأدلة!"); $("ev").hidden = false; drawEv(); setTimeout(patternStep, 2600); } }
+      else { b.classList.add("no"); setTimeout(() => b.classList.remove("no"), 600); sfx.no(); fb("no", `ليس الآن. ${/سنة/.test(PL[i].t) ? "تذكّر: السنة أطول بكثير من اليوم." : "ابحث عن مدة أقصر."}`); } };
+    return;
+  }
+  mcq({ t:"قارن الترتيبين في جدول الأدلة: ماذا تلاحظ؟", o:["كلما ابتعد الكوكب عن الشمس احتاج زمنًا أطول لإكمال دورته","كلما ابتعد الكوكب عن الشمس أكمل دورته أسرع","لا توجد علاقة بين بُعد الكوكب وزمن دورته"], c:0,
+        ok:"هذا هو النمط! الترتيب حسب البعد عن الشمس هو نفسه الترتيب حسب زمن الدورة.", w:[null,"انظر إلى نبتون: هو الأبعد، فهل هو الأسرع؟ إنه يحتاج 165 سنة!","انظر إلى الترتيبين في الجدول: إنهما متطابقان، فهناك علاقة."] }, "claim", () => next("إلى الشفرة"));
+}
+/* المرحلة 5: ادعاء – دليل – تبرير */
+function cerStep() {
+  if (S.cer.ev === undefined) {
+    S.cer.claim = "كلما ابتعد الكوكب عن الشمس، احتاج إلى زمن أطول لإكمال دورته حولها."; save();
+    mcq({ t:"الادعاء: «كلما ابتعد الكوكب عن الشمس احتاج زمنًا أطول لإكمال دورته». اختر الدليل الذي يدعمه:", o:["عطارد الأقرب يحتاج 88 يومًا، ونبتون الأبعد يحتاج حوالي 165 سنة","الأرض هي الكوكب الذي نعيش عليه","لزحل حلقات جميلة حوله"], c:0,
+          ok:"دليل قوي! يقارن كوكبًا قريبًا بكوكب بعيد ببيانات حقيقية.", w:[null,"هذه معلومة صحيحة، لكنها لا تقارن البعد بزمن الدورة.","هذه معلومة عن شكل زحل، لا عن زمن دورته."] }, "ev2", () => { S.cer.ev = "عطارد الأقرب يحتاج 88 يومًا، والأرض حوالي 365 يومًا، ونبتون الأبعد حوالي 165 سنة."; save(); cerStep(); });
+    return;
+  }
+  mcq({ t:"التبرير: لماذا يحتاج الكوكب الأبعد زمنًا أطول؟ (تذكّر سباق الكرسي في ص35)", o:["لأن مداره أطول، فيقطع مسافة أكبر حول الشمس","لأنه أكبر حجمًا من غيره","لأنه أبرد من الكواكب القريبة"], c:0,
+        ok:"تبرير علمي! المدار الأبعد عن الشمس دائرته أكبر، فيحتاج الكوكب زمنًا أطول ليكمله.", w:[null,"الحجم لا يحدد زمن الدورة: المريخ أصغر من الأرض، لكنه يحتاج زمنًا أطول لأنه أبعد عن الشمس.","البرودة لا تحدد زمن الدورة؛ المهم طول المدار."] }, "why", () => {
+    S.cer.why = "لأن مدار الكوكب الأبعد أطول، فيقطع مسافة أكبر حول الشمس."; save(); fb("ok", "كتبت شفرة المدارات كاملة: ادعاء ودليل وتبرير!"); next("إلى التطبيق"); });
+}
+/* المرحلة 6: التطبيق على كوكب لم يُدرس */
+function applyStep() {
+  if (S.q.app === undefined) {
+    mcq({ t:"طبّق الشفرة: زحل أبعد عن الشمس من المشتري، والمشتري يحتاج حوالي 12 سنة. توقّع زمن دورة زحل:", o:["أقل من 12 سنة","حوالي 12 سنة","أكثر من 12 سنة"], c:2,
+          ok:"تطبيق صحيح! المس زحل في المشهد لتتحقق: يحتاج حوالي 29 سنة.", w:["زحل أبعد، فمداره أطول؛ هل سيحتاج زمنًا أقل؟","زحل ليس على مدار المشتري نفسه؛ إنه أبعد."] }, "app", applyStep);
+    return;
+  }
+  mcq({ t:"تحدٍّ أخير: كوكب خيالي اسمه «نور» يدور بين الأرض والمريخ. الأرض تحتاج 365 يومًا والمريخ 687 يومًا. توقّع زمن دورة «نور»:", o:["أقل من 365 يومًا","بين 365 و687 يومًا","أكثر من 687 يومًا"], c:1,
+        ok:"ممتاز! «نور» أبعد من الأرض وأقرب من المريخ، فزمن دورته بينهما. لقد فككت الشفرة!", w:["«نور» أبعد من الأرض، فيحتاج زمنًا أطول منها.",null,"«نور» أقرب من المريخ، فيحتاج زمنًا أقل منه."] }, "app2", () => next("إنهاء المهمة"));
+}
+function finish() {
+  hush(); running = false; sfx.win(); S.finished = true; save();
+  $("cer").innerHTML = `<div><b>ادعائي:</b> ${esc(S.cer.claim || "")}</div><div><b>دليلي:</b> ${esc(S.cer.ev || "")}</div><div><b>تبريري:</b> ${esc(S.cer.why || "")}</div>`;
+  $("done").hidden = false;
+}
+$("again").onclick = () => { $("done").hidden = true; };
+if (U.params.get("mode") === "3d") launch("3d");
+}
+</script>
+</body>
+</html>
