@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>مختبر الأبحاث المدارية — أُفق 4</title>
+<meta name="description" content="مختبر 360 درجة بالعربية لتلاميذ الصف الثالث المتقدمين: مهمة مسبار قائمة على حل المشكلات، فيها أدوات رصد الكواكب والكواكب الصخرية والغازية.">
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+#brief h1{font-size:clamp(30px,5vw,46px);font-weight:900;color:var(--sun)}
+#brief .lead{color:var(--mute);margin:6px 0 14px}
+.problem{border:2px solid var(--sun);border-radius:20px;padding:14px 18px;background:var(--sp2);font-size:19px;font-weight:700;line-height:1.7}
+.problem small{display:block;color:var(--sun);font-size:14px}
+.pbl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0;padding:0;list-style:none;counter-reset:s}
+.pbl li{counter-increment:s;background:var(--sp2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-weight:700}
+.pbl li:before{content:counter(s) ". ";color:var(--sun)}
+.pbl li span{display:block;font-weight:400;color:var(--mute);font-size:14px}
+a-scene{position:fixed!important;inset:0}
+#hud{position:fixed;inset:0;z-index:20;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:10px}
+#hud>*{pointer-events:auto}
+.panel{background:#0F1437E6;border:1px solid var(--line);border-radius:18px;padding:10px 14px;max-width:780px;margin:0 auto;width:100%}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ptop b{color:var(--sun)}
+.chips4{display:flex;gap:6px;flex-wrap:wrap}.chips4 span{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--sp3);color:var(--mute)}.chips4 span.on{background:var(--ok);color:#10301F}
+#hint{font-size:15px;color:var(--mute);margin-top:4px}
+#modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#0F1437C8;padding:12px}
+#modal .card{max-width:640px;width:100%;max-height:92vh;overflow:auto}
+#modal h2{font-size:26px;font-weight:900;color:var(--sun);margin-bottom:6px}
+.fact{background:var(--sp);border-radius:14px;padding:10px 14px;margin:8px 0;font-size:18px}
+.fact small{display:block;color:var(--mute);font-size:13px}
+.src{font-size:13px;color:var(--mute)}
+.mbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+.opts{display:grid;gap:8px;margin-top:8px}.opt{min-height:52px;padding:8px 14px;border-radius:14px;background:var(--sp);border:2px solid var(--line);font-size:17px;font-weight:700;text-align:start}
+.opt.ok{border-color:var(--ok);background:#173D36}.opt.no{border-color:var(--no);background:#3D1A2A}.opt[aria-checked=true]{border-color:var(--sun)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0;min-height:48px}
+.drag{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:14px;background:var(--sp);border:2px solid var(--line);font-weight:700;touch-action:none;user-select:none;cursor:grab}
+.drag i{width:18px;height:18px;border-radius:50%;display:inline-block}
+.drag.sel{border-color:var(--sun)}.drag.placed{border-color:var(--ok)}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px}.drop{min-height:110px;border:3px dashed var(--line);border-radius:16px;padding:8px;text-align:center}.drop b{display:block;margin-bottom:6px}.drop .in{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.view{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}.view svg{width:100%;border-radius:14px;background:#05081F}
+.rep{display:grid;gap:8px}.rep div{background:var(--sp);border-radius:12px;padding:8px 12px}
+</style>
+<script src="../lib/aframe-v1.4.2.min.js"></script>
+</head>
+<body>
+<section id="brief" class="wrap">
+  <div class="topbar" id="top"></div>
+  <h1>مختبر الأبحاث المدارية</h1>
+  <p class="lead">مسار المختبر · بيئة 360° تنظر فيها حولك وتستكشف أربع محطات، ثم تحل مشكلة حقيقية وتبرر قرارك.</p>
+  <div class="guide"><div id="g"></div><div class="problem"><small>المشكلة</small>يريد مركز القيادة إرسال <b>مسبار</b> يهبط على سطح كوكب ويصوّره، واختيار <b>أداة</b> لرؤية كوكب زحل بوضوح من الأرض. ساعد الفريق: أي كوكب يهبط عليه المسبار؟ وأي أداة نختار؟ ولماذا؟</div></div>
+  <ol class="pbl">
+    <li>افهم المشكلة<span>اقرأها مع سهيل.</span></li>
+    <li>اجمع المعلومات<span>من محطات المختبر الأربع.</span></li>
+    <li>اقترح الحل<span>في لوحة القرار.</span></li>
+    <li>برّر قرارك<span>اختر السبب العلمي.</span></li>
+    <li>اعرض تقريرك<span>على المعلم وزملائك.</span></li>
+  </ol>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn" id="go">ادخل المختبر</button><span class="src">على الهاتف: حرّك الجهاز لتنظر حولك. على الحاسوب: اسحب بالفأرة.</span></div>
+</section>
+
+<div id="stage"></div>
+<div id="hud" hidden>
+  <div class="panel"><div class="ptop"><b>مختبر الأبحاث المدارية</b><div class="chips4" id="chips"></div><span><button class="say" id="dec" hidden>لوحة القرار</button> <button class="say" id="exit">خروج</button></span></div>
+    <div id="hint">انظر حولك وابحث عن الحلقات المضيئة، ثم المسها لتستكشف المحطة.</div></div>
+  <div></div>
+</div>
+<div id="modal" hidden><div class="card" id="mc"></div></div>
+
+<script src="../assets/ufuq.js"></script>
+<script>
+{
+const {$, esc, sfx, speak, hush, toast} = U;
+U.topbar($("top"), ""); $("g").innerHTML = U.guide("happy");
+const KEY = "ufuq4-lab-v1";
+const S = U.load(KEY, { got:{}, dec:{} });
+
+/* المحطات: الزاوية a بالدرجات (موجب = يسار) */
+const ST = [
+  { id:"tel", n:"محطة المقراب", a:0, c:"#5FE1E6" },
+  { id:"probe", n:"محطة المسبار", a:-90, c:"#FFD166" },
+  { id:"samples", n:"خزانة عينات الكواكب", a:180, c:"#FF8A3D" },
+  { id:"disc", n:"شاشة الاكتشافات", a:90, c:"#C792EA" }
+];
+const W = 4096, H = 2048, ax = a => ((W * (0.75 - a / 360)) % W + W) % W;
+
+/* رسم بانوراما المختبر (عمل أصلي يُرسم برمجيًا) */
+function panorama() {
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#070A1F"); g.addColorStop(.3, "#141B4A"); g.addColorStop(.72, "#1B2460"); g.addColorStop(.73, "#0C1030"); g.addColorStop(1, "#05071A");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.strokeStyle = "#2F3C8C"; x.lineWidth = 3; for (let i = 0; i < W; i += 128) { x.beginPath(); x.moveTo(i, 1500); x.lineTo(i, H); x.stroke(); }
+  for (let y = 1540; y < H; y += 70) { x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); }
+  x.fillStyle = "#5FE1E633"; for (let i = 0; i < W; i += 512) x.fillRect(i + 100, 330, 300, 14);
+  const win = (cx, draw) => { x.save(); x.beginPath(); x.roundRect ? x.roundRect(cx - 230, 760, 460, 520, 50) : x.rect(cx - 230, 760, 460, 520); x.fillStyle = "#02030F"; x.fill(); x.clip();
+    for (let i = 0; i < 160; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .8 + .2})`; x.fillRect(cx - 230 + Math.random() * 460, 760 + Math.random() * 520, 3, 3); }
+    draw(); x.restore(); x.strokeStyle = "#AEB6E3"; x.lineWidth = 14; x.beginPath(); x.roundRect ? x.roundRect(cx - 230, 760, 460, 520, 50) : x.rect(cx - 230, 760, 460, 520); x.stroke(); };
+  win(ax(45), () => { const cx = ax(45); x.fillStyle = "#E5C98C"; x.beginPath(); x.arc(cx, 1000, 80, 0, 7); x.fill(); x.strokeStyle = "#D8C08A"; x.lineWidth = 18; x.beginPath(); x.ellipse(cx, 1000, 160, 42, -.25, 0, 7); x.stroke(); });
+  win(ax(-45), () => { const cx = ax(-45); x.fillStyle = "#D9A066"; x.beginPath(); x.arc(cx, 1010, 120, 0, 7); x.fill(); x.fillStyle = "#B97E45"; x.fillRect(cx - 118, 980, 236, 20); x.fillRect(cx - 110, 1040, 220, 16); });
+  win(ax(135), () => { const cx = ax(135); x.fillStyle = "#FFB067"; x.beginPath(); x.arc(cx - 90, 900, 70, 0, 7); x.fill(); x.fillStyle = "#2E86DE"; x.beginPath(); x.arc(cx + 90, 1120, 30, 0, 7); x.fill(); });
+  win(ax(-135), () => { const cx = ax(-135); x.fillStyle = "#D35400"; x.beginPath(); x.arc(cx, 1010, 80, 0, 7); x.fill(); x.fillStyle = "#A04000"; x.beginPath(); x.arc(cx - 22, 990, 16, 0, 7); x.arc(cx + 30, 1040, 12, 0, 7); x.fill(); });
+  ST.forEach(s => { const cx = ax(s.a);
+    x.fillStyle = "#101848"; x.strokeStyle = s.c; x.lineWidth = 10; x.beginPath(); x.roundRect ? x.roundRect(cx - 230, 800, 460, 440, 36) : x.rect(cx - 230, 800, 460, 440); x.fill(); x.stroke();
+    x.fillStyle = s.c; x.font = "700 52px Cairo, Tahoma"; x.textAlign = "center"; x.direction = "rtl"; x.fillText(s.n, cx, 760);
+    x.save(); x.translate(cx, 1010); x.scale(.62, .62);
+    if (s.id === "tel") { x.rotate(-.5); x.fillStyle = "#3F6FD8"; x.fillRect(-200, -55, 380, 110); x.fillStyle = "#16183A"; x.fillRect(170, -70, 60, 140); x.rotate(.5); x.strokeStyle = "#AEB6E3"; x.lineWidth = 16; x.beginPath(); x.moveTo(-10, 60); x.lineTo(-120, 260); x.moveTo(-10, 60); x.lineTo(100, 260); x.stroke(); }
+    if (s.id === "probe") { x.fillStyle = "#AEB6E3"; x.fillRect(-90, -90, 180, 150); x.fillStyle = "#3F6FD8"; x.fillRect(-300, -60, 190, 90); x.fillRect(110, -60, 190, 90); x.strokeStyle = "#FFD166"; x.lineWidth = 12; x.beginPath(); x.moveTo(0, -90); x.lineTo(0, -200); x.stroke(); x.beginPath(); x.arc(0, -210, 30, 0, 7); x.fillStyle = "#FFD166"; x.fill(); x.strokeStyle = "#AEB6E3"; x.beginPath(); x.moveTo(-60, 60); x.lineTo(-110, 200); x.moveTo(60, 60); x.lineTo(110, 200); x.stroke(); }
+    if (s.id === "samples") { [["#8D6E63", -200], ["#A1887F", -70], ["#D9A066", 70], ["#8FD3E8", 200]].forEach(([col, dx], k) => { x.fillStyle = "#AEB6E355"; x.fillRect(dx - 55, -150, 110, 300); x.fillStyle = col; if (k < 2) { x.fillRect(dx - 45, 40, 90, 100); } else { x.globalAlpha = .7; x.beginPath(); x.arc(dx, 0, 45, 0, 7); x.fill(); x.globalAlpha = 1; } }); }
+    if (s.id === "disc") { x.fillStyle = "#05081F"; x.fillRect(-260, -200, 520, 380); x.fillStyle = "#FFB067"; x.beginPath(); x.arc(-150, -60, 60, 0, 7); x.fill(); x.fillStyle = "#E8C07D"; x.beginPath(); x.arc(150, 40, 34, 0, 7); x.fill(); x.strokeStyle = "#FFD166"; x.lineWidth = 8; x.setLineDash([20, 14]); x.beginPath(); x.moveTo(-90, -40); x.lineTo(110, 30); x.stroke(); x.setLineDash([]); }
+    x.restore(); });
+  return c;
+}
+function label(t, col = "#EEF1FF", w = 420) {
+  const c = document.createElement("canvas"); c.width = w; c.height = 90; const x = c.getContext("2d");
+  x.fillStyle = "#0F1437DD"; x.beginPath(); x.roundRect ? x.roundRect(4, 4, w - 8, 82, 41) : x.rect(4, 4, w - 8, 82); x.fill(); x.strokeStyle = col; x.lineWidth = 4; x.stroke();
+  x.fillStyle = col; x.font = "700 40px Cairo, Tahoma"; x.textAlign = "center"; x.textBaseline = "middle"; x.direction = "rtl"; x.fillText(t, w / 2, 48); return c.toDataURL();
+}
+
+async function enter() {
+  try { await document.fonts.load("700 40px Cairo"); } catch (e) {}
+  sfx.tap(); $("brief").hidden = true; $("hud").hidden = false; document.body.style.overflow = "hidden";
+  const R = 5, spots = ST.map((s,i) => { const r = s.a * Math.PI / 180, px = (-R * Math.sin(r)).toFixed(2), pz = (-R * Math.cos(r)).toFixed(2);
+    return `<a-entity position="${px} -1.45 ${pz}" rotation="0 ${s.a} 0">
+      <a-ring id="ring${i}" radius-inner=".32" radius-outer=".42" color="${S.got[s.id] ? "#5BD69A" : s.c}" material="shader:flat;side:double" animation="property: scale; to: 1.18 1.18 1.18; dir: alternate; loop: true; dur: 900"></a-ring>
+      <a-circle class="clickable" data-i="${i}" radius=".5" material="opacity:0;transparent:true;side:double"></a-circle>
+      <a-image src="${label(S.got[s.id] ? "✓ " + s.n : "المس للاستكشاف", S.got[s.id] ? "#5BD69A" : s.c)}" id="lab${i}" width="1.6" height=".34" position="0 -.62 0"></a-image></a-entity>`; }).join("");
+  $("stage").innerHTML = `<a-scene embedded vr-mode-ui="enabled: false"><a-sky id="sky" radius="10" color="#fff"></a-sky>${spots}
+    <a-entity camera look-controls="reverseMouseDrag: false; magicWindowTrackingEnabled: true" position="0 0 0"></a-entity></a-scene>`;
+  const sc = $("stage").querySelector("a-scene");
+  const apply = () => { const m = $("sky").getObject3D("mesh"); const t = new THREE.CanvasTexture(panorama()); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; m.material.map = t; m.material.color.set("#fff"); m.material.needsUpdate = true; };
+  sc.hasLoaded ? apply() : sc.addEventListener("loaded", apply);
+  const rc = new THREE.Raycaster(), ndc = new THREE.Vector2(); let px0 = 0, py0 = 0;
+  addEventListener("pointerdown", e => { px0 = e.clientX; py0 = e.clientY; }, true);
+  addEventListener("pointerup", e => {
+    if (!sc.canvas || e.target !== sc.canvas || !$("modal").hidden || Math.hypot(e.clientX - px0, e.clientY - py0) > 8) return;
+    const cam = sc.camera, r = sc.canvas.getBoundingClientRect(); cam.updateMatrixWorld();
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); rc.setFromCamera(ndc, cam);
+    const hit = rc.intersectObjects([...sc.querySelectorAll(".clickable")].map(el => el.getObject3D("mesh")).filter(Boolean), false)[0];
+    if (hit && hit.object.el) openStation(+hit.object.el.dataset.i);
+  });
+  chips();
+}
+$("go").onclick = enter;
+$("exit").onclick = () => location.reload();
+$("dec").onclick = decision;
+
+function chips() {
+  $("chips").innerHTML = ST.map(s => `<span class="${S.got[s.id] ? "on" : ""}">${S.got[s.id] ? "✓ " : ""}${s.n.replace("محطة ", "").replace("خزانة ", "").replace("شاشة ", "")}</span>`).join("");
+  const n = Object.keys(S.got).length; $("dec").hidden = n < 4;
+  $("hint").textContent = n < 4 ? `جمعت ${n} من 4 بطاقات معلومات. انظر حولك وابحث عن الحلقات المضيئة.` : "جمعت كل المعلومات! افتح «لوحة القرار» لتحل المشكلة.";
+}
+function markGot(i) {
+  const s = ST[i]; if (!S.got[s.id]) { S.got[s.id] = 1; U.save(KEY, S); sfx.ok(); }
+  const r = $("ring" + i); if (r) r.setAttribute("color", "#5BD69A");
+  const l = $("lab" + i); if (l) l.setAttribute("src", label("✓ " + s.n, "#5BD69A"));
+  chips(); close();
+}
+function modal(h) { $("mc").innerHTML = h; $("modal").hidden = false; const sb = $("mc").querySelector("[data-say]"); if (sb) sb.innerHTML = U.sayIcon + "استمع"; }
+function close() { hush(); $("modal").hidden = true; }
+$("modal").addEventListener("click", e => { if (e.target.id === "modal") close(); if (e.target.closest("[data-close]")) close(); if (e.target.closest("[data-say]")) speak($("mc").innerText); });
+
+const SAY = `<button class="say" data-say></button>`;
+function openStation(i) {
+  sfx.tap(); const s = ST[i];
+  if (s.id === "tel") {
+    modal(`<h2>محطة المقراب</h2>${SAY}
+      <div class="fact">المِقراب (التلسكوب) أداة تجعل الأجسام البعيدة تبدو قريبة وكبيرة. يعمل المقراب على تجميع الضوء بواسطة مرايا وعدسات.<small>كتاب التلميذ ص38</small></div>
+      <p><b>جرّب:</b> كيف يبدو كوكب زحل؟</p>
+      <div class="view"><div><svg viewBox="0 0 200 140"><circle cx="100" cy="70" r="3" fill="#E5C98C"/></svg><b>بالعين المجردة</b></div>
+        <div><svg viewBox="0 0 200 140"><circle cx="100" cy="70" r="34" fill="#E5C98C"/><ellipse cx="100" cy="70" rx="70" ry="18" fill="none" stroke="#D8C08A" stroke-width="7" transform="rotate(-12 100 70)"/></svg><b>بالمقراب</b></div></div>
+      <p class="src">الكواكب صغيرة جدًا عند رؤيتها بالعين المجردة؛ لذا نستخدم أدوات لتقريبها (ص38).</p>
+      <div class="mbtns"><button class="btn" id="ok">أضف البطاقة إلى ملفي</button></div>`);
+    $("ok").onclick = () => markGot(i);
+  }
+  if (s.id === "probe") {
+    modal(`<h2>محطة المسبار</h2>${SAY}
+      <div class="fact">مسبار الفضاء آلة يتم إطلاقها من الأرض لتستكشف أسرار الفضاء وما فيه.<small>كتاب التلميذ ص38</small></div>
+      <div class="fact">بعض المسابير <b>تهبط على الكواكب</b>، وبعضها الآخر <b>يبقى سابحًا في الفضاء</b> ليلتقط صورًا للكواكب وغيرها.<small>كتاب التلميذ ص38</small></div>
+      <p><b>سؤال للتفكير:</b> المسبار الذي يهبط يحتاج إلى سطح يقف عليه. ابحث في «خزانة العينات»: هل لكل الكواكب سطح صلب؟</p>
+      <div class="mbtns"><button class="btn" id="ok">أضف البطاقة إلى ملفي</button></div>`);
+    $("ok").onclick = () => markGot(i);
+  }
+  if (s.id === "disc") {
+    modal(`<h2>شاشة الاكتشافات</h2>${SAY}
+      <div class="fact">الكواكب تشبه النجوم في المظهر فقط؛ فهي لا تضيء بنفسها مثل النجوم، وإنما تعكس أشعة الشمس الساقطة عليها.<small>كتاب التلميذ ص37</small></div>
+      <div class="fact">تقع الكواكب على مسافات بعيدة؛ لذلك نراها صغيرة على الرغم من ضخامتها.<small>كتاب التلميذ ص37</small></div>
+      <div class="fact">اكتشف العلماء أكثر من 100 كوكب تدور حول نجوم أخرى غير الشمس.<small>كتاب التلميذ ص37 «حقيقة»</small></div>
+      <p><b>تحقق سريع:</b> النقطة اللامعة بجوار القمر في صورة ص34 هي كوكب الزهرة. لماذا تلمع؟</p>
+      <div class="opts" id="q"><button class="opt" data-j="0">لأنها نجم يضيء بنفسه</button><button class="opt" data-j="1">لأنها تعكس ضوء الشمس الساقط عليها</button></div><div id="qf"></div>
+      <div class="mbtns"><button class="btn" id="ok" disabled>أضف البطاقة إلى ملفي</button></div>`);
+    $("q").onclick = e => { const b = e.target.closest(".opt"); if (!b) return; const ok = b.dataset.j === "1"; b.classList.add(ok ? "ok" : "no");
+      $("qf").innerHTML = `<div class="fb ${ok ? "ok" : "no"}">${ok ? "صحيح! الزهرة كوكب لا يضيء بنفسه، بل يعكس ضوء الشمس." : "الزهرة ليست نجمًا؛ أعد قراءة البطاقة الأولى."}</div>`; ok ? sfx.ok() : sfx.no(); if (ok) $("ok").disabled = false; };
+    $("ok").onclick = () => markGot(i);
+  }
+  if (s.id === "samples") {
+    const P = [["عطارد","#B0A99F","r"],["الزهرة","#E8C07D","r"],["الأرض","#2E86DE","r"],["المريخ","#D35400","r"],["المشتري","#D9A066","g"],["زحل","#E5C98C","g"],["أورانوس","#8FD3E8","g"],["نبتون","#3F6FD8","g"]];
+    modal(`<h2>خزانة عينات الكواكب</h2>${SAY}
+      <div class="fact">يتكوّن الكوكب من الصخر أو الغاز.<small>كتاب التلميذ ص36</small></div>
+      <div class="fact">الكواكب الأربعة القريبة من الشمس (عطارد، الزهرة، الأرض، المريخ) <b>صخرية</b> لها سطح صلب. والكواكب الأربعة البعيدة (المشتري، زحل، أورانوس، نبتون) <b>عملاقة غازية</b> ليس لها سطح صلب يمكن الوقوف عليه.<small>معلومة إثرائية من NASA Science، مبسّطة</small></div>
+      <p><b>صنّف العينات:</b> اسحب كل كوكب إلى نوعه، أو المسه ثم المس الصندوق.</p>
+      <div id="sortBox"><div class="chips">${P.map((p,k) => `<button class="drag" data-k="${k}"><i style="background:${p[1]}"></i>${p[0]}</button>`).sort(() => Math.random() - .5).join("")}</div>
+      <div class="bins"><div class="drop" data-b="r" tabindex="0"><b>صخري (له سطح صلب)</b><div class="in"></div></div><div class="drop" data-b="g" tabindex="0"><b>غازي (بلا سطح صلب)</b><div class="in"></div></div></div></div>
+      <div id="sf" aria-live="polite"></div>
+      <div class="mbtns"><button class="btn" id="ok" disabled>أضف البطاقة إلى ملفي</button></div>`);
+    let left = 8;
+    U.dnd($("sortBox"), { onDrop: (el, tg) => { if (el.classList.contains("placed")) return; const p = P[+el.dataset.k];
+      if (p[2] === tg.dataset.b) { el.classList.add("placed"); tg.querySelector(".in").appendChild(el); sfx.tap(); left--;
+        $("sf").innerHTML = `<div class="fb ok">${left ? "صحيح! " + p[0] + (p[2] === "r" ? " كوكب صخري قريب من الشمس." : " كوكب غازي بعيد عن الشمس.") : "أحسنت! صنّفت الكواكب الثمانية."}</div>`; if (!left) $("ok").disabled = false; }
+      else { sfx.no(); $("sf").innerHTML = `<div class="fb no">${p[0]} ليس هنا. تذكّر: الأربعة القريبة من الشمس صخرية، والأربعة البعيدة غازية.</div>`; } } });
+    $("ok").onclick = () => markGot(i);
+  }
+}
+
+/* لوحة القرار: الحل + التبرير */
+const DEC = [
+  { k:"land", t:"١. على أي كوكب يهبط المسبار؟", o:["المريخ","المشتري","نبتون","زحل"], good:[0],
+    why:{ t:"لماذا اخترت هذا الكوكب؟", o:["لأنه كوكب صخري له سطح صلب يقف عليه المسبار","لأنه أكبر الكواكب حجمًا","لأنه أبعد كوكب عن الشمس"], c:0 },
+    fb:["قرار علمي! المريخ كوكب صخري له سطح صلب.","المشتري غازي، ليس له سطح صلب يهبط عليه المسبار.","نبتون غازي، ليس له سطح صلب.","زحل غازي، ليس له سطح صلب."] },
+  { k:"tool", t:"٢. أي أداة نختار لرؤية كوكب زحل بوضوح من الأرض؟", o:["العدسة المكبرة","المقراب","المرآة","المجهر"], good:[1],
+    why:{ t:"لماذا اخترت هذه الأداة؟", o:["لأنها تجمع الضوء بالمرايا والعدسات فتجعل البعيد يبدو قريبًا وكبيرًا","لأنها تكبّر الأشياء الصغيرة القريبة","لأنها تعكس صورتنا"], c:0 },
+    fb:["العدسة المكبرة للأشياء القريبة الصغيرة، لا للكواكب البعيدة.","قرار علمي! المقراب يجعل الأجسام البعيدة تبدو قريبة وكبيرة.","المرآة وحدها لا تقرّب الكواكب.","المجهر للأشياء الدقيقة القريبة جدًا."] }
+];
+function decision() {
+  let step = 0, part = 0;
+  const draw = () => {
+    if (step >= DEC.length) return report();
+    const d = DEC[step], q = part === 0 ? { t:d.t, o:d.o } : d.why;
+    modal(`<h2>لوحة القرار</h2>${SAY}<p style="font-size:19px;font-weight:700">${q.t}</p><div class="opts" id="dq">${q.o.map((o,j) => `<button class="opt" data-j="${j}">${esc(o)}</button>`).join("")}</div><div id="df"></div>
+      <div class="mbtns"><button class="btn ghost" data-close>إغلاق</button><button class="btn" id="dn" disabled>التالي</button></div>`);
+    $("dq").onclick = e => { const b = e.target.closest(".opt"); if (!b || !$("dn").disabled) return; const j = +b.dataset.j;
+      const ok = part === 0 ? d.good.includes(j) : j === q.c;
+      const msg = part === 0 ? d.fb[j] : ok ? "تبرير صحيح يعتمد على معلومة علمية." : "هذا السبب لا يعتمد على المعلومة العلمية المناسبة. عد إلى بطاقاتك.";
+      b.classList.add(ok ? "ok" : "no"); ok ? sfx.ok() : sfx.no(); $("df").innerHTML = `<div class="fb ${ok ? "ok" : "no"}">${esc(msg)}</div>`;
+      if (ok) { S.dec[d.k + part] = q.o[j]; U.save(KEY, S); $("dn").disabled = false; } };
+    $("dn").onclick = () => { if (part === 0) part = 1; else { part = 0; step++; } draw(); };
+  };
+  draw();
+}
+function report() {
+  S.done = true; U.save(KEY, S); sfx.win();
+  modal(`<h2>تقرير المهمة</h2><div class="guide" style="margin:0 0 8px"><div>${U.guide("happy")}</div><div class="bubble">أحسنت يا باحث! اعرض تقريرك على معلمك وزملائك، ثم اختبر جاهزيتك.</div></div>
+    <div class="rep"><div><b>المسبار يهبط على:</b> ${esc(S.dec.land0 || "")} — ${esc(S.dec.land1 || "")}</div><div><b>الأداة لرؤية زحل:</b> ${esc(S.dec.tool0 || "")} — ${esc(S.dec.tool1 || "")}</div></div>
+    <div class="mbtns"><button class="btn ghost" data-close>العودة إلى المختبر</button><a class="btn" href="check/">اختبار الجاهزية للمهمة</a></div>`);
+}
+}
+</script>
+</body>
+</html>
