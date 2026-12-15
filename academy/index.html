@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أكاديمية الملاحة الفضائية — أُفق 4</title>
+<meta name="description" content="لعبة تدريب تعليمية بالعربية لتلاميذ الصف الثالث: ست محطات وشارات لعلاج المعارف والمهارات السابقة قبل درس الكواكب.">
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:center;margin-bottom:10px}
+.hero h1{font-size:clamp(30px,5vw,46px);font-weight:900}
+.hero p{color:var(--mute);margin:6px 0 0}
+.meter{display:flex;gap:10px;align-items:center;font-weight:700;margin-top:12px}
+.meter .bar{flex:1;height:12px;border-radius:8px;background:var(--sp3);overflow:hidden}.meter .bar span{display:block;height:100%;background:var(--orb);transition:width .4s}
+.map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+.st{position:relative;text-align:start;display:grid;gap:6px;padding:16px;border-radius:20px;background:var(--sp2);border:2px solid var(--line);min-height:150px;transition:transform .15s,border-color .15s}
+.st:hover{transform:translateY(-3px);border-color:var(--orb)}
+.st.rec{border-color:var(--sun);box-shadow:0 0 0 4px #FF8A3D22}
+.st .n{font-weight:900;color:var(--orb)}.st h3{font-size:21px}.st p{margin:0;color:var(--mute);font-size:15px}
+.st .tag{position:absolute;top:12px;inset-inline-end:12px;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--sun);color:#1A1030}
+.st .stars{color:var(--mid);font-size:20px;letter-spacing:2px}
+.st.done{background:linear-gradient(160deg,#1f3a5a,var(--sp2))}
+.badge{width:52px;height:52px}
+.finish{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.map{grid-template-columns:1fr}}
+/* المحطة */
+.shead{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.shead h2{font-size:clamp(24px,4vw,32px);font-weight:900}
+.steps{display:flex;gap:6px}.steps i{width:28px;height:8px;border-radius:6px;background:var(--sp3)}.steps i.on{background:var(--orb)}.steps i.cur{background:var(--sun)}
+.scene{display:block;width:100%;max-width:640px;margin:8px auto;border-radius:18px;background:#0B0F2A;border:1px solid var(--line)}
+.prompt{font-size:clamp(20px,3vw,25px);font-weight:700;margin:6px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:60px;margin:8px 0}
+.drag{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:16px;background:var(--sp);border:2px solid var(--line);font-weight:700;font-size:18px;touch-action:none;user-select:none;cursor:grab}
+.drag svg{width:38px;height:38px}
+.drag.sel{border-color:var(--sun);background:#2A2350}
+.drag.placed{cursor:default;border-color:var(--ok)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.drop{min-height:130px;border:3px dashed var(--line);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center;transition:border-color .15s}
+.drop:hover{border-color:var(--orb)}.drop b{font-size:18px}.drop .in{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.drop.target{min-height:120px}.drop.target svg.obj{width:64px;height:64px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.opt{min-height:58px;padding:8px 14px;border-radius:16px;background:var(--sp);border:2px solid var(--line);font-size:19px;font-weight:700;text-align:start}
+.opt:hover{border-color:var(--orb)}.opt.ok{border-color:var(--ok);background:#173D36}.opt.no{border-color:var(--no);background:#3D1A2A}
+.slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.slot{min-width:92px;min-height:52px;border-radius:14px;border:2px dashed var(--line);display:grid;place-items:center;font-weight:700;font-size:18px;padding:4px 10px}
+.slot.f{border-style:solid;border-color:var(--ok);background:#173D36}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+table.data{width:100%;border-collapse:collapse;font-size:18px;text-align:center}
+table.data th{background:var(--sp3);padding:8px}table.data td{border:1px solid var(--line);padding:0}
+table.data button{width:100%;min-height:48px;font-weight:700}table.data button:hover{background:var(--sp3)}
+table.data .hl{background:#3A3360}table.data button.ok{background:#173D36}table.data button.no{background:#3D1A2A}
+.ctrls{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:14px}
+.log{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0}.log span{background:var(--sp);border:1px solid var(--line);border-radius:12px;padding:4px 12px;font-weight:700}
+.win{text-align:center;padding:24px 10px}.win h2{font-size:34px;font-weight:900;margin:10px 0}.win .badge{width:120px;height:120px;animation:pop .6s}
+@keyframes pop{0%{transform:scale(.2) rotate(-30deg)}70%{transform:scale(1.15)}100%{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar" id="top"></div>
+
+  <!-- خريطة الأكاديمية -->
+  <section id="map">
+    <div class="hero">
+      <div>
+        <h1>أكاديمية الملاحة الفضائية</h1>
+        <p>مسار التدريب · قبل أن تنطلق في المهمة الكبرى، تدرّب في ست محطات واجمع شاراتها.</p>
+        <div class="meter"><span id="cnt">0 / 6</span><div class="bar"><span id="bar" style="width:0"></span></div><span>شارات</span></div>
+      </div>
+      <div class="guide"><div id="g0"></div><div class="bubble" id="mapMsg"></div></div>
+    </div>
+    <div class="map" id="stations"></div>
+    <div class="card finish">
+      <div><b>اختبار الجاهزية للمهمة</b><div style="color:var(--mute);font-size:15px" id="finNote"></div></div>
+      <a class="btn" id="toCheck" href="check/" aria-disabled="true">ابدأ اختبار الجاهزية للمهمة</a>
+    </div>
+  </section>
+
+  <!-- محطة -->
+  <section id="station" hidden>
+    <div class="shead"><h2 id="sTitle"></h2><div class="steps" id="steps"></div></div>
+    <div class="guide"><div id="g1"></div><div class="bubble"><span id="sPrompt"></span> <button class="say" id="sSay" style="margin-inline-start:8px;color:#16183A;border-color:#16183A"></button></div></div>
+    <div class="card">
+      <div id="sScene"></div>
+      <div id="sTask"></div>
+      <div id="sFb" aria-live="polite"></div>
+      <div class="ctrls"><button class="btn ghost" id="sMap">الخريطة</button><span><button class="btn ghost" id="sHint">تلميح</button> <button class="btn" id="sNext" disabled>التالي</button></span></div>
+    </div>
+  </section>
+
+  <!-- شارة -->
+  <section id="won" hidden><div class="card win"><div id="wBadge"></div><h2 id="wTitle"></h2><div class="stars" id="wStars" style="font-size:34px;color:var(--mid)"></div><p id="wMsg" style="color:var(--mute);font-size:18px"></p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="wMap">الخريطة</button><button class="btn" id="wNext">المحطة التالية</button></div></div></section>
+</div>
+
+<script src="../assets/ufuq.js"></script>
+<script>
+{
+const {$, esc, sfx, speak, hush, toast} = U;
+U.topbar($("top"), "");
+
+/* ---------- رسوم أصلية ---------- */
+const I = {
+  sun: (s=40) => `<svg class="obj" viewBox="0 0 40 40" width="${s}" height="${s}"><circle cx="20" cy="20" r="18" fill="#FFC56E" opacity=".35"/><circle cx="20" cy="20" r="12" fill="#FFB067"/></svg>`,
+  star: (s=40) => `<svg class="obj" viewBox="0 0 40 40" width="${s}" height="${s}"><path d="M20 3l4.5 11 11.5 1-8.8 7.5 2.8 11.5L20 28l-10 6 2.8-11.5L4 15l11.5-1z" fill="#FFD166"/></svg>`,
+  earth: (s=40) => `<svg class="obj" viewBox="0 0 40 40" width="${s}" height="${s}"><circle cx="20" cy="20" r="15" fill="#2E86DE"/><path d="M12 13c4 0 6 3 4 6s2 6 6 5M26 10c-2 3 1 5 4 5" stroke="#5BD69A" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+  moon: (s=40) => `<svg class="obj" viewBox="0 0 40 40" width="${s}" height="${s}"><circle cx="20" cy="20" r="12" fill="#C9CEDF"/><circle cx="16" cy="17" r="2.5" fill="#A5ABC0"/><circle cx="24" cy="24" r="2" fill="#A5ABC0"/></svg>`,
+  kid: (x, y, c, name) => `<g><circle cx="${x}" cy="${y-62}" r="12" fill="#F2C9A0"/><rect x="${x-12}" y="${y-49}" width="24" height="32" rx="8" fill="${c}"/><rect x="${x-9}" y="${y-18}" width="6" height="18" rx="3" fill="#90A4AE"/><rect x="${x+3}" y="${y-18}" width="6" height="18" rx="3" fill="#90A4AE"/>${name?`<text x="${x}" y="${y+24}" font-size="17" fill="#EEF1FF" text-anchor="middle" font-family="Cairo" font-weight="700">${name}</text>`:""}</g>`,
+  chair: (x, y, s=1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-16" y="-58" width="32" height="30" rx="6" fill="#E53935"/><rect x="-19" y="-30" width="38" height="9" rx="3" fill="#C62828"/><rect x="-16" y="-22" width="5" height="22" fill="#B71C1C"/><rect x="11" y="-22" width="5" height="22" fill="#B71C1C"/></g>`,
+  pad: (x, y) => `<g><rect x="${x-34}" y="${y-12}" width="68" height="12" rx="4" fill="#AEB6E3"/><path d="M${x} ${y-70} c10 10 12 26 9 40 h-18 c-3-14-1-30 9-40z" fill="#EEF1FF"/><circle cx="${x}" cy="${y-48}" r="5" fill="#5FE1E6"/><path d="M${x-9} ${y-36} l-8 14 h8z M${x+9} ${y-36} l8 14 h-8z" fill="#FF6B7A"/></g>`
+};
+const BADGES = ["#FFD166","#5FE1E6","#FF8A3D","#5BD69A","#C792EA","#FF6B7A"];
+const badge = (i, s=52) => `<svg class="badge" viewBox="0 0 60 60" width="${s}" height="${s}"><path d="M30 3l7 6 9-1 3 9 8 5-3 9 3 9-8 5-3 9-9-1-7 6-7-6-9 1-3-9-8-5 3-9-3-9 8-5 3-9 9 1z" fill="${BADGES[i]}"/><circle cx="30" cy="30" r="15" fill="#16183A"/><text x="30" y="37" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="20" fill="${BADGES[i]}">${i+1}</text></svg>`;
+
+/* ---------- مشاهد ---------- */
+const lineScene = (objs, ref) => `<svg class="scene" viewBox="0 0 640 230">${`<line x1="30" y1="170" x2="610" y2="170" stroke="#2F3C8C" stroke-width="4"/>`}${ref}${objs}</svg>`;
+const SC = {
+  sky: `<svg class="scene" viewBox="0 0 640 200"><g transform="translate(110 100)">${I.sun(110).replace('class="obj"','x="-55" y="-55"')}</g><g transform="translate(260 100)">${I.star(70).replace('class="obj"','x="-35" y="-35"')}</g><g transform="translate(400 100)">${I.earth(90).replace('class="obj"','x="-45" y="-45"')}</g><g transform="translate(540 100)">${I.moon(70).replace('class="obj"','x="-35" y="-35"')}</g></svg>`,
+  orbit: `<svg class="scene" viewBox="0 0 640 330" id="orbSvg"><circle cx="320" cy="165" r="125" fill="none" stroke="#2F3C8C" stroke-width="3" stroke-dasharray="6 8"/><circle cx="320" cy="165" r="45" fill="#FF8A3D" opacity=".35"/><circle cx="320" cy="165" r="30" fill="#FFB067"/><text x="320" y="171" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="16" fill="#2A1640">الشمس</text>
+    <g id="eSys" transform="translate(445 165)"><circle r="40" fill="none" stroke="#2F3C8C" stroke-width="2" stroke-dasharray="4 6"/><circle r="16" fill="#2E86DE"/><text y="34" text-anchor="middle" font-family="Cairo" font-weight="700" font-size="14" fill="#EEF1FF">الأرض</text><g id="mSys" transform="translate(40 0)"><circle r="8" fill="#C9CEDF"/><text y="-14" text-anchor="middle" font-family="Cairo" font-weight="700" font-size="13" fill="#EEF1FF">القمر</text></g></g></svg>`,
+  launch: lineScene(I.kid(470,170,"#8E24AA","هند")+I.kid(330,170,"#1E88E5","مازن")+I.kid(90,170,"#43A047","ريم")+I.kid(220,170,"#FB8C00","سامي"), I.pad(580,170)+`<text x="580" y="200" font-size="16" fill="#AEB6E3" text-anchor="middle" font-family="Cairo" font-weight="700">منصة الإطلاق</text>`),
+  beacon: lineScene(
+    `<g><rect x="45" y="130" width="40" height="40" rx="4" fill="#8D6E63"/><text x="65" y="200" font-size="16" fill="#EEF1FF" text-anchor="middle" font-family="Cairo" font-weight="700">الصندوق</text></g>`+
+    `<g><circle cx="250" cy="155" r="15" fill="#5BD69A"/><text x="250" y="200" font-size="16" fill="#EEF1FF" text-anchor="middle" font-family="Cairo" font-weight="700">الخوذة</text></g>`+
+    `<g><rect x="400" y="140" width="22" height="30" rx="4" fill="#26A69A"/><text x="411" y="200" font-size="16" fill="#EEF1FF" text-anchor="middle" font-family="Cairo" font-weight="700">الحقيبة</text></g>`+
+    `<g><circle cx="520" cy="152" r="18" fill="#EF6C00"/><text x="520" y="200" font-size="16" fill="#EEF1FF" text-anchor="middle" font-family="Cairo" font-weight="700">الكرة</text></g>`,
+    `<g><circle cx="320" cy="110" r="26" fill="#FFD166" opacity=".35"/><circle cx="320" cy="110" r="15" fill="#FFD166"/><rect x="315" y="125" width="10" height="45" fill="#78909C"/><text x="320" y="200" font-size="16" fill="#FFD166" text-anchor="middle" font-family="Cairo" font-weight="900">المنارة</text></g>`),
+  walk: `<svg class="scene" viewBox="0 0 640 330"><circle cx="320" cy="165" r="62" fill="none" stroke="#5BD69A" stroke-width="5" stroke-dasharray="10 8"/><circle cx="320" cy="165" r="130" fill="none" stroke="#FF8A3D" stroke-width="5" stroke-dasharray="10 8"/>${I.chair(320,190,1)}
+    <text x="320" y="96" text-anchor="middle" font-family="Cairo" font-weight="700" font-size="15" fill="#5BD69A">مسار سلمان</text><text x="320" y="28" text-anchor="middle" font-family="Cairo" font-weight="700" font-size="15" fill="#FF8A3D">مسار خالد</text>
+    <g id="kA" transform="translate(382 165)"><circle r="12" fill="#1E88E5"/><text y="5" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="13" fill="#fff">س</text></g>
+    <g id="kB" transform="translate(450 165)"><circle r="12" fill="#43A047"/><text y="5" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="13" fill="#fff">خ</text></g></svg>`,
+  rings: `<svg class="scene" viewBox="0 0 640 330"><circle cx="320" cy="165" r="140" fill="none" stroke="#FF6B7A" stroke-width="6" stroke-dasharray="12 8"/><circle cx="320" cy="165" r="95" fill="none" stroke="#5BD69A" stroke-width="6" stroke-dasharray="12 8"/><circle cx="320" cy="165" r="50" fill="none" stroke="#5FE1E6" stroke-width="6" stroke-dasharray="12 8"/>${I.chair(320,190,.8)}</svg>`
+};
+
+/* ---------- المحطات والمهام ---------- */
+const ST = [
+ { t:"من يضيء؟", skills:["K1.1","K1.2"], d:"الشمس نجم، والأرض كوكبنا.", scene:"sky", tasks:[
+   { type:"sort", p:"الأجسام في السماء نوعان. اسحب كل جسم إلى المكان المناسب.",
+     bins:[{id:"y",t:"يضيء بنفسه"},{id:"n",t:"لا يضيء بنفسه"}],
+     items:[{t:"الشمس",i:"sun",b:"y",w:"الشمس نجم، والنجوم تضيء بنفسها."},{t:"نجم بعيد",i:"star",b:"y",w:"النجم يضيء بنفسه مثل الشمس، لكنه بعيد جدًا."},{t:"الأرض",i:"earth",b:"n",w:"الأرض كوكب، والكوكب لا يضيء بنفسه."},{t:"القمر",i:"moon",b:"n",w:"القمر لا يضيء بنفسه؛ نراه مضيئًا لأن ضوء الشمس يسقط عليه."}],
+     h:["النجوم تضيء بنفسها، والشمس نجم.","القمر يبدو مضيئًا لأن ضوء الشمس يسقط عليه، فهو لا يضيء بنفسه.","يضيء بنفسه: الشمس والنجم. لا يضيء بنفسه: الأرض والقمر."]},
+   { type:"sort", p:"ضع كل بطاقة على صورتها: نجم، كوكب، قمر.", targets:true,
+     bins:[{id:"sun",t:"",i:"sun"},{id:"earth",t:"",i:"earth"},{id:"moon",t:"",i:"moon"}],
+     items:[{t:"نجم",b:"sun",w:"«نجم» تناسب الشمس، لأنها تضيء بنفسها."},{t:"كوكب",b:"earth",w:"«كوكب» تناسب الأرض التي نعيش عليها."},{t:"قمر",b:"moon",w:"«قمر» تناسب الجسم الصغير الذي يدور حول الأرض."}],
+     h:["ابدأ بالشمس: هل هي نجم أم كوكب؟","الأرض التي نعيش عليها كوكب.","الشمس ← نجم، الأرض ← كوكب، القمر ← قمر."]},
+   { type:"pick", p:"على أي جسم نعيش؟", o:["الشمس","القمر","الأرض"], c:2,
+     ok:"صحيح! نعيش على كوكب الأرض.", w:["لا يمكن العيش على الشمس، فهي نجم شديد الحرارة.","القمر يدور حول الأرض، ونحن لا نعيش عليه."],
+     h:["انظر حولك: أين بيتك ومدرستك؟","نعيش على كوكب، وليس على نجم.","نعيش على الأرض."]}
+ ]},
+ { t:"من يدور حول من؟", skills:["K2.1"], d:"الأرض تدور حول الشمس.", scene:"orbit", tasks:[
+   { type:"watch", p:"اضغط «شغّل الحركة» وراقب: من يدور حول من؟" },
+   { type:"pick", p:"الأرض تدور حول:", o:["القمر","الشمس","لا تتحرك"], c:1,
+     ok:"ممتاز! الأرض تدور حول الشمس.", w:["القمر هو الذي يدور حول الأرض، لا العكس.",null,"الأرض تتحرك؛ راقب الحركة مرة أخرى."],
+     h:["راقب الجسم الأزرق: حول ماذا يرسم دائرته الكبيرة؟","الجسم الذي في الوسط هو الشمس.","الأرض تدور حول الشمس."]},
+   { type:"pick", p:"القمر يدور حول:", o:["الأرض","نجم بعيد","لا يتحرك"], c:0,
+     ok:"صحيح! القمر يدور حول الأرض، ويسافر معها حول الشمس.", w:[null,"راقب الجسم الرمادي الصغير: إنه يلف حول الأرض.","القمر يتحرك؛ راقبه وهو يلف حول الأرض."],
+     h:["راقب الجسم الرمادي الصغير.","إنه يرسم دائرة صغيرة حول الجسم الأزرق.","القمر يدور حول الأرض."]},
+   { type:"pick", p:"قال خالد: «الشمس تدور حول الأرض، لأني أراها تتحرك في السماء». ما رأيك؟", o:["خالد على حق","الأرض هي التي تدور حول الشمس"], c:1,
+     ok:"أحسنت! نرى الشمس تتحرك، لكن الحقيقة أن الأرض هي التي تتحرك.", w:["هذا ما تراه العين فقط. راقب المحاكاة: من الذي يتحرك حول من؟"],
+     h:["تذكّر ما رأيته في المحاكاة.","الشمس بقيت في الوسط.","الأرض هي التي تدور حول الشمس."]}
+ ]},
+ { t:"ساعة السفينة", skills:["K3.1","S2.1"], d:"اليوم والسنة، وترتيب الأعداد.", tasks:[
+   { type:"order", p:"رتّب المدد من الأقصر إلى الأطول. المس البطاقات بالترتيب.", seq:["يوم","أسبوع","شهر","سنة"],
+     h:["أقصر مدة هي اليوم.","الأسبوع 7 أيام، والشهر حوالي 30 يومًا.","يوم ← أسبوع ← شهر ← سنة."]},
+   { type:"pick", p:"السنة الواحدة حوالي:", o:["7 أيام","30 يومًا","365 يومًا","12 يومًا"], c:2,
+     ok:"صحيح! السنة حوالي 365 يومًا، أي 12 شهرًا.", w:["7 أيام هي الأسبوع.","30 يومًا هي الشهر تقريبًا.",null,"12 هو عدد أشهر السنة، وليس عدد أيامها."],
+     h:["السنة أطول بكثير من الشهر.","في السنة 12 شهرًا، وكل شهر حوالي 30 يومًا.","السنة حوالي 365 يومًا."]},
+   { type:"order", p:"رتّب الأعداد من الأصغر إلى الأكبر.", seq:["74","407","470"],
+     h:["العدد المكون من منزلتين أصغر من العدد المكون من ثلاث منازل.","في 407 و470: قارن منزلة العشرات: 0 أصغر من 7.","74 ← 407 ← 470."]},
+   { type:"pick", p:"سفينة تحتاج 3 سنوات لتصل، وسفينة أخرى تحتاج 300 يوم. أيهما تحتاج وقتًا أطول؟", o:["التي تحتاج 300 يوم","التي تحتاج 3 سنوات","تحتاجان الوقت نفسه"], c:1,
+     ok:"ممتاز! انتبهت إلى الوحدة: 3 سنوات أكثر من 1000 يوم.", w:["300 أكبر من 3، لكن انتبه إلى الوحدة: السنة 365 يومًا!",null,"الوحدتان مختلفتان، فلا يمكن أن تكونا متساويتين هنا."],
+     h:["لا تقارن الأعداد فقط، بل الوحدات أيضًا.","السنة الواحدة وحدها 365 يومًا، أي أكثر من 300 يوم.","3 سنوات أطول بكثير من 300 يوم."]}
+ ]},
+ { t:"أين المنصة؟", skills:["S1.1"], d:"الأقرب والأبعد.", scene:"launch", tasks:[
+   { type:"pick", p:"من الأقرب إلى منصة الإطلاق؟", o:["ريم","مازن","هند","سامي"], c:2,
+     ok:"صحيح! هند تقف بجانب المنصة.", w:["ريم بعيدة جدًا عن المنصة. ابدأ النظر من المنصة.","مازن ليس الأقرب؛ يوجد من هو أقرب منه.",null,"سامي بعيد. ابدأ من المنصة وتحرك قليلًا."],
+     h:["ابدأ النظر من منصة الإطلاق، لا من طرف الصورة.","من أول طفل تقابله بعد المنصة؟","هند هي الأقرب."]},
+   { type:"order", p:"رتّب الأطفال من الأقرب إلى المنصة إلى الأبعد عنها.", seq:["هند","مازن","سامي","ريم"],
+     h:["ابدأ بالطفل الذي بجانب المنصة.","بعد هند يأتي الطفل ذو القميص الأزرق.","هند ← مازن ← سامي ← ريم."]},
+   { type:"pick", p:"المنارة في الوسط. أي الأشياء أبعد عن المنارة؟", scene:"beacon", o:["الكرة","الصندوق","الحقيبة","الخوذة"], c:1,
+     ok:"أحسنت! قست المسافة من المنارة نفسها، والصندوق هو الأبعد.", w:["الكرة على طرف الصورة، لكن الصندوق أبعد عن المنارة. قِس من المنارة!",null,"الحقيبة قريبة من المنارة.","الخوذة قريبة من المنارة."],
+     h:["قِس المسافة من المنارة إلى كل شيء، لا من طرف الصورة.","قارن الكرة والصندوق: أيهما أبعد عن المنارة؟","الصندوق هو الأبعد عن المنارة."]}
+ ]},
+ { t:"لفّة حول الكرسي", skills:["S1.2"], d:"المسار القصير والطويل.", scene:"walk", tasks:[
+   { type:"walk", p:"مثل نشاط الكتاب: يمشي سلمان وخالد حول الكرسي بخطوات متساوية. شغّل كل واحد وعُدّ خطواته." },
+   { type:"pick", p:"أي المسارين أطول؟", o:["مسار سلمان","مسار خالد","متساويان"], c:1,
+     ok:"صحيح! مسار خالد أطول، لذلك احتاج خطوات أكثر.", w:["سلمان احتاج خطوات أقل، فمساره أقصر.",null,"عددا الخطوات مختلفان، فالمساران غير متساويين."],
+     h:["انظر إلى عدد خطوات كل طفل.","من احتاج خطوات أكثر؟","مسار خالد أطول."]},
+   { type:"pick", p:"أي المسارات الثلاثة أقصر؟", scene:"rings", o:["الأحمر","الأخضر","الأزرق"], c:2,
+     ok:"ممتاز! الدائرة الزرقاء أصغر الدوائر، فهي الأقصر.", w:["الأحمر أكبر الدوائر، فهو الأطول.","الأخضر في الوسط؛ يوجد مسار أصغر منه.",null],
+     h:["ابحث عن أصغر دائرة.","أصغر دائرة هي الأقرب إلى الكرسي.","الأزرق هو الأقصر."]},
+   { type:"pick", p:"كلما ابتعد المسار عن الكرسي صار:", scene:"rings", o:["أقصر","أطول","لا يتغير"], c:1,
+     ok:"أحسنت! المسار الأبعد عن الكرسي دائرته أكبر، فهو أطول.", w:["انظر إلى الدائرة الحمراء: هي الأبعد، فهل هي الأقصر؟",null,"قارن الدوائر الثلاث: أطوالها مختلفة."],
+     h:["قارن الدائرة الحمراء (الأبعد) بالزرقاء (الأقرب).","الدائرة الأبعد أكبر.","كلما ابتعد المسار صار أطول."]}
+ ]},
+ { t:"لوحة السفينة", skills:["S3.1"], d:"قراءة الجداول.", tasks:[
+   { type:"cells", p:"في أي يوم يكون «فحص المحرك»؟ المس الخانة الصحيحة.", c:[1,1],
+     h:[{t:"ابحث عن «فحص المحرك» في عمود المهمة أولًا."},{t:"هذا هو صف فحص المحرك؛ انظر إلى خانة اليوم فيه.",row:1},{t:"الإجابة: الاثنين.",row:1,col:1}]},
+   { type:"cells", p:"كم دقيقة تستغرق «سقاية النباتات»؟ المس الخانة الصحيحة.", c:[2,2],
+     h:[{t:"ابحث عن صف «سقاية النباتات»."},{t:"انظر إلى عمود المدة في هذا الصف.",row:2},{t:"الإجابة: 15 دقيقة.",row:2,col:2}]},
+   { type:"cells", p:"أي مهمة هي الأطول مدة؟ المس اسم المهمة.", c:[1,0],
+     h:[{t:"انظر إلى عمود المدة أولًا وابحث عن أكبر عدد.",col:2},{t:"الأعداد: 25، 50، 15، 40. الأكبر 50.",col:2},{t:"50 دقيقة هي «فحص المحرك».",row:1,col:0}]}
+ ]}
+];
+const TABLE = { head:["المهمة","اليوم","المدة (بالدقائق)"], rows:[["تنظيف النوافذ","الأحد","25"],["فحص المحرك","الاثنين","50"],["سقاية النباتات","الثلاثاء","15"],["تدريب الطيران","الأربعاء","40"]] };
+
+/* ---------- الحالة ---------- */
+const KEY = "ufuq4-academy-v1";
+const S = U.load(KEY, { done:{} });
+const rec = ST.map(s => !U.weak.length || s.skills.some(k => U.weak.includes(k)));
+let cur = 0, ti = 0, hint = 0, slips = 0, solved = false;
+const show = id => { ["map","station","won"].forEach(x => $(x).hidden = x !== id); window.scrollTo(0,0); };
+
+/* ---------- الخريطة ---------- */
+function drawMap() {
+  hush();
+  const nm = U.name();
+  $("g0").innerHTML = U.guide("happy");
+  $("mapMsg").textContent = `أهلًا ${nm ? "يا " + nm : "يا متدرب"}! أنا سهيل، مرشد السفينة. أمامك ست محطات، وكل محطة تمنحك شارة.${U.weak.length ? " المحطات المضيئة بالبرتقالي موصى بها لك، ابدأ بها." : ""}`;
+  $("stations").innerHTML = ST.map((s,i) => { const st = S.done[i];
+    return `<button class="st${rec[i] && U.weak.length ? " rec" : ""}${st ? " done" : ""}" data-i="${i}">
+      ${rec[i] && U.weak.length && !st ? '<span class="tag">موصى بها لك</span>' : ""}
+      ${st ? badge(i) : `<span class="n">المحطة ${i+1}</span>`}
+      <h3>${s.t}</h3><p>${s.d}</p>${st ? `<span class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</span>` : ""}</button>`; }).join("");
+  const n = Object.keys(S.done).length, need = ST.map((s,i)=>i).filter(i => rec[i] && !S.done[i]);
+  $("cnt").textContent = `${n} / 6`; $("bar").style.width = n/6*100 + "%";
+  const ok = need.length === 0;
+  $("toCheck").setAttribute("aria-disabled", !ok); $("toCheck").style.opacity = ok ? 1 : .4; $("toCheck").style.pointerEvents = ok ? "auto" : "none";
+  $("finNote").textContent = ok ? "أنهيت تدريبك! اختبر جاهزيتك، وإذا نجحت تنطلق إلى المهمة الكبرى." : `يُفتح بعد إنهاء ${U.weak.length ? "المحطات الموصى بها لك" : "المحطات الست"} (باقٍ ${need.length}).`;
+  show("map");
+}
+$("stations").addEventListener("click", e => { const b = e.target.closest(".st"); if (b) { sfx.tap(); openStation(+b.dataset.i); } });
+
+/* ---------- المحطة ---------- */
+function openStation(i) { cur = i; ti = 0; slips = 0; $("g1").innerHTML = U.guide(); show("station"); renderTask(); }
+$("sMap").onclick = () => { stopAnim(); drawMap(); };
+$("sSay").innerHTML = U.sayIcon + "استمع";
+$("sSay").onclick = () => speak($("sPrompt").textContent + ($("sTask").querySelector(".opts") ? ". " + [...$("sTask").querySelectorAll(".opt")].map(b => b.textContent).join("، ") : ""));
+
+function fb(cls, msg) { $("sFb").innerHTML = `<div class="fb ${cls}">${esc(msg)}</div>`; }
+function done(msg) { solved = true; sfx.ok(); fb("ok", msg); $("sNext").disabled = false; $("sNext").focus({preventScroll:true}); }
+function slip(msg) {
+  slips++; sfx.no();
+  const T = ST[cur].tasks[ti], h = T.h && T.h[Math.min(hint, T.h.length-1)];
+  if (T.h && hint < T.h.length) hint++;
+  fb("no", msg + (h ? "  تلميح: " + (h.t || h) : ""));
+  if (h && h.row !== undefined || h && h.col !== undefined) hl(h);
+}
+$("sHint").onclick = () => {
+  const T = ST[cur].tasks[ti]; if (!T.h) return toast("لا يوجد تلميح هنا، اتبع التعليمات.");
+  const h = T.h[Math.min(hint, T.h.length-1)]; hint = Math.min(hint+1, T.h.length); slips++;
+  fb("hint", "تلميح: " + (h.t || h)); if (h.row !== undefined || h.col !== undefined) hl(h);
+};
+$("sNext").onclick = () => { stopAnim(); ti++; if (ti < ST[cur].tasks.length) renderTask(); else finishStation(); };
+
+function renderTask() {
+  hush(); const s = ST[cur], T = s.tasks[ti]; hint = 0; solved = false;
+  { const o = $("sTask"), n = o.cloneNode(false); o.replaceWith(n); }
+  $("sTitle").textContent = `المحطة ${cur+1}: ${s.t}`;
+  $("steps").innerHTML = s.tasks.map((x,j) => `<i class="${j<ti?"on":j===ti?"cur":""}"></i>`).join("");
+  $("sPrompt").textContent = T.p; $("sFb").innerHTML = ""; $("sNext").disabled = true;
+  $("sNext").textContent = ti === s.tasks.length-1 ? "استلم الشارة" : "التالي";
+  $("sHint").hidden = !T.h;
+  const sc = T.scene || s.scene; $("sScene").innerHTML = sc ? SC[sc] : "";
+  ({ sort, pick, order, cells, watch, walk })[T.type](T);
+}
+
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x,y) => x[0]-y[0]).map(x => x[1]);
+
+function sort(T) {
+  const items = shuffle(T.items.map((it,k) => ({...it,k})));
+  $("sTask").innerHTML = `<div class="chips" id="pool">${items.map(it => `<button class="drag" data-k="${it.k}">${it.i ? I[it.i](36) : ""}${esc(it.t)}</button>`).join("")}</div>
+    <div class="bins">${T.bins.map(b => `<div class="drop${T.targets?" target":""}" data-b="${b.id}" tabindex="0" role="button" aria-label="${esc(b.t || b.id)}">${b.i ? I[b.i](64) : ""}${b.t ? `<b>${esc(b.t)}</b>` : ""}<div class="in"></div></div>`).join("")}</div>
+    <p style="color:var(--mute);font-size:14px;text-align:center;margin:8px 0 0">اسحب البطاقة، أو المسها ثم المس المكان.</p>`;
+  let left = T.items.length;
+  U.dnd($("sTask"), { onDrop: (el, tg) => {
+    if (solved || el.classList.contains("placed")) return;
+    const it = T.items[+el.dataset.k];
+    if (it.b === tg.dataset.b) { el.classList.add("placed"); el.classList.remove("sel"); tg.querySelector(".in").appendChild(el); sfx.tap(); left--;
+      if (left === 0) done(T.items.length > 3 ? "أحسنت! صنّفت الأجسام كلها تصنيفًا صحيحًا." : "ممتاز! كل بطاقة في مكانها الصحيح."); else fb("ok", "صحيح! " + it.w); }
+    else { el.classList.add("shake"); setTimeout(() => el.classList.remove("shake"), 400); slip("ليس هنا. " + it.w); }
+  }});
+}
+function pick(T) {
+  $("sTask").innerHTML = `<div class="opts">${T.o.map((o,j) => `<button class="opt" data-j="${j}">${esc(o)}</button>`).join("")}</div>`;
+  $("sTask").querySelector(".opts").onclick = e => { const b = e.target.closest(".opt"); if (!b || solved) return; const j = +b.dataset.j;
+    if (j === T.c) { b.classList.add("ok"); done(T.ok); }
+    else { b.classList.add("no"); slip((T.w && T.w[j]) || "ليست هذه الإجابة، حاول مرة أخرى."); } };
+}
+function order(T) {
+  let k = 0;
+  $("sTask").innerHTML = `<div class="slots">${T.seq.map(() => `<div class="slot"></div>`).join(`<span style="align-self:center;color:var(--mute)">←</span>`)}</div>
+    <div class="chips">${shuffle(T.seq).map(x => `<button class="drag" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
+  $("sTask").querySelector(".chips").onclick = e => { const b = e.target.closest(".drag"); if (!b || solved || b.classList.contains("placed")) return;
+    if (b.dataset.v === T.seq[k]) { const sl = $("sTask").querySelectorAll(".slot")[k]; sl.textContent = b.dataset.v; sl.classList.add("f"); b.classList.add("placed"); b.style.visibility = "hidden"; sfx.tap(); k++;
+      if (k === T.seq.length) done("ممتاز! الترتيب صحيح: " + T.seq.join(" ← ")); }
+    else { b.classList.add("shake"); setTimeout(() => b.classList.remove("shake"), 400); slip(`«${b.dataset.v}» ليست في مكانها الآن. ما الذي يأتي ${k ? "بعد «" + T.seq[k-1] + "»" : "أولًا"}؟`); } };
+}
+function cells(T) {
+  $("sTask").innerHTML = `<table class="data"><tr>${TABLE.head.map(h => `<th>${h}</th>`).join("")}</tr>${TABLE.rows.map((r,i) => `<tr>${r.map((c,j) => `<td><button data-r="${i}" data-c="${j}">${c}</button></td>`).join("")}</tr>`).join("")}</table>`;
+  $("sTask").querySelector("table").onclick = e => { const b = e.target.closest("button"); if (!b || solved) return;
+    const r = +b.dataset.r, c = +b.dataset.c;
+    if (r === T.c[0] && c === T.c[1]) { b.classList.add("ok"); done("صحيح! وجدت الصف أولًا ثم العمود: «" + b.textContent + "»."); }
+    else { b.classList.add("no"); setTimeout(() => b.classList.remove("no"), 900); slip(`«${b.textContent}» ليست الإجابة. ${r !== T.c[0] ? "تأكد من الصف." : "الصف صحيح، تأكد من العمود."}`); } };
+}
+function hl(h) {
+  $("sTask").querySelectorAll("table.data button").forEach(b => b.parentElement.classList.toggle("hl", (h.row === undefined || +b.dataset.r === h.row) && (h.col === undefined || +b.dataset.c === h.col)));
+}
+
+/* محاكاة المدار */
+let raf = 0;
+const stopAnim = () => { cancelAnimationFrame(raf); clearTimeout(raf); raf = 0; };
+function watch() {
+  $("sTask").innerHTML = `<div style="text-align:center"><button class="btn" id="play">شغّل الحركة</button></div>`;
+  let a = 0, t0 = 0;
+  const step = t => { if (!t0) t0 = t; a = (t - t0) / 1000;
+    const e = $("eSys"), m = $("mSys"); if (!e) return;
+    const A = a*0.7, M = a*2.8; e.setAttribute("transform", `translate(${320+125*Math.cos(A)} ${165-125*Math.sin(A)})`); m.setAttribute("transform", `translate(${40*Math.cos(M)} ${-40*Math.sin(M)})`);
+    if (a > 9 && !solved) done("رأيت الحركة! لاحظ: الأرض (الزرقاء) تدور حول الشمس، والقمر (الرمادي) يدور حول الأرض.");
+    raf = requestAnimationFrame(step); };
+  $("play").onclick = () => { $("play").disabled = true; $("play").textContent = "راقب الحركة…"; sfx.tap(); raf = requestAnimationFrame(step); };
+}
+/* محاكاة المشي حول الكرسي (نشاط الكتاب ص35) */
+function walk() {
+  const R = { kA:{r:62,n:8,who:"سلمان"}, kB:{r:130,n:16,who:"خالد"} }, got = {};
+  $("sTask").innerHTML = `<div class="log"><span id="lA">خطوات سلمان: —</span><span id="lB">خطوات خالد: —</span></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" data-k="kA">امشِ مع سلمان</button><button class="btn" data-k="kB">امشِ مع خالد</button></div>`;
+  $("sTask").onclick = e => { const b = e.target.closest("button[data-k]"); if (!b || raf) return; const k = b.dataset.k, P = R[k]; b.disabled = true;
+    let s = 0; const lab = k === "kA" ? "lA" : "lB";
+    const tick = () => { s++; const ang = s / P.n * 2 * Math.PI; $(k).setAttribute("transform", `translate(${320 + P.r*Math.cos(ang)} ${165 - P.r*Math.sin(ang)})`);
+      $(lab).textContent = `خطوات ${P.who}: ${s}`; U.beep(500 + s*20, .05);
+      if (s < P.n) raf = setTimeout(tick, 380); else { raf = 0; got[k] = 1;
+        if (got.kA && got.kB) done("عاد الاثنان إلى مكانيهما: سلمان احتاج 8 خطوات، وخالد احتاج 16 خطوة."); } };
+    raf = setTimeout(tick, 200); };
+}
+
+function finishStation() {
+  const stars = slips === 0 ? 3 : slips <= 2 ? 2 : 1;
+  S.done[cur] = Math.max(S.done[cur] || 0, stars); U.save(KEY, S); sfx.win();
+  $("wBadge").innerHTML = badge(cur, 120);
+  $("wTitle").textContent = `حصلت على شارة «${ST[cur].t}»!`;
+  $("wStars").textContent = "★".repeat(stars) + "☆".repeat(3-stars);
+  $("wMsg").textContent = stars === 3 ? "رائع! أنجزت المحطة دون أي تلميح." : stars === 2 ? "أحسنت! استعنت بتلميحات قليلة." : "أنجزت المحطة. يمكنك إعادتها لتحصل على نجوم أكثر.";
+  const nx = ST.findIndex((s,i) => i > cur && !S.done[i]);
+  $("wNext").hidden = nx < 0; $("wNext").onclick = () => openStation(nx);
+  show("won");
+}
+$("wMap").onclick = drawMap;
+document.addEventListener("keydown", e => { if (e.key === "Enter" && !$("station").hidden && !$("sNext").disabled && document.activeElement === document.body) $("sNext").click(); });
+const q = U.params.get("station"); if (q && ST[+q-1]) openStation(+q-1); else drawMap();
+}
+</script>
+</body>
+</html>

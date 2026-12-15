@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بوابة المهمات — أُفق 4</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+h1{font-size:clamp(30px,5vw,46px);font-weight:900}
+.lead{color:var(--mute);margin:6px 0 16px}
+.ask{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.ask label{font-weight:700;display:block;margin-bottom:6px}
+.ask input{width:140px;font:inherit;font-size:22px;font-weight:700;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:#0B0F2A;color:var(--ink);text-align:center}
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+.p{display:grid;gap:8px;align-content:start;padding:18px;border-radius:20px;background:var(--sp2);border:2px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .15s}
+.p:hover{transform:translateY(-3px)}
+.p .r{font-weight:900;color:var(--pc)}.p h2{font-size:24px;color:var(--pc)}.p p{margin:0;color:var(--mute);font-size:15px}
+.p.me{border-color:var(--pc);box-shadow:0 0 0 5px color-mix(in srgb,var(--pc) 25%,transparent)}
+.p .you{justify-self:start;background:var(--pc);color:#1A1030;font-weight:900;border-radius:999px;padding:2px 12px;font-size:14px}
+.big{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+@media(max-width:760px){.paths{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar" id="top"></div>
+  <div class="guide"><div id="g"></div><div class="bubble" id="msg"></div></div>
+  <h1>بوابة المهمات</h1>
+  <p class="lead">هنا تختار مهمتك حسب درجتك في «اختبار الجاهزية الفضائية». إذا لم تؤدِّ الاختبار بعد، ابدأ به أولًا.</p>
+  <div class="card ask">
+    <div><label for="sc">اكتب درجتك من 100</label><input id="sc" type="number" min="0" max="100" step="5" inputmode="numeric" placeholder="—"></div>
+    <a class="btn ghost" href="../diagnostic/">لم أؤدِّ الاختبار بعد</a>
+  </div>
+  <div class="paths" id="paths"></div>
+  <div class="card big"><div><b style="font-size:20px">المهمة الكبرى: شفرة المدارات</b><div style="color:var(--mute);font-size:15px">بعد اجتياز تقييم مسارك، ينطلق الجميع إلى «مختبر الملاحة الهولوغرافي» بالواقع المعزز.</div></div><a class="btn" href="../mission/">المهمة الكبرى</a></div>
+</div>
+<script src="../assets/ufuq.js"></script>
+<script>
+{
+const {$} = U; U.topbar($("top"), "");
+$("g").innerHTML = U.guide("happy");
+const P = [
+  { k:"low", n:"أكاديمية الملاحة الفضائية", r:"أقل من 25", c:"#5FE1E6", href:"../academy/", d:"تدريب خطوة خطوة في ست محطات مع شارات وتلميحات." },
+  { k:"mid", n:"بعثة الاستطلاع المداري", r:"من 25 إلى 75", c:"#FFD166", href:"../recon/", d:"بعثة بالواقع المعزز تقرأ فيها بيانات الكواكب وتقارن مداراتها." },
+  { k:"high", n:"مختبر الأبحاث المدارية", r:"أكثر من 75", c:"#FF8A3D", href:"../lab/", d:"مختبر 360° ومهمة مسبار تكتشف فيها معلومات جديدة." }
+];
+const pathOf = s => s < 25 ? "low" : s <= 75 ? "mid" : "high";
+const d = U.load("ufuq4-diag-v1", null);
+let weak = d && d.weak ? d.weak : [];
+function draw(score) {
+  const me = score === null ? null : pathOf(score);
+  $("paths").innerHTML = P.map(p => `<a class="p${p.k === me ? " me" : ""}" style="--pc:${p.c}" href="${p.href}${weak.length ? "?weak=" + weak.join(",") : ""}">
+    ${p.k === me ? '<span class="you">مسارك</span>' : ""}<span class="r">${p.r}</span><h2>${p.n}</h2><p>${p.d}</p></a>`).join("");
+  $("msg").textContent = me ? `درجتك ${score}، فمهمتك: «${P.find(p => p.k === me).n}». اضغط بطاقتها للانطلاق.` : "أهلًا! اكتب درجتك لأدلّك على مهمتك، أو اختر من البطاقات.";
+}
+if (d && d.done && typeof d.score === "number") { $("sc").value = d.score; draw(d.score); } else draw(null);
+$("sc").addEventListener("input", () => { const v = parseInt($("sc").value, 10); weak = (d && d.weak) || []; draw(isNaN(v) || v < 0 || v > 100 ? null : v); });
+}
+</script>
+</body>
+</html>
