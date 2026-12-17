@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المهمة الكبرى: رحلة نَدى الغامرة</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+h1{font-size:clamp(28px,5vw,44px);font-weight:900}h2{font-size:24px;margin-bottom:8px;color:var(--orb)}
+.sub{color:var(--mute);margin:4px 0 12px}
+section.card{margin:14px 0}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.steps a{padding:6px 14px;border-radius:999px;border:2px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700;font-size:15px}
+.forged{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--sp);border:2px solid var(--orb);border-radius:18px;padding:14px}
+.obs{width:100%;border-collapse:collapse;margin-top:10px}.obs th{background:var(--sp3);padding:6px}.obs td{border:1px solid var(--line);padding:6px;vertical-align:top}
+.obs textarea{width:100%;min-height:54px;font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--line);background:#061B2C;color:var(--ink);padding:6px}
+#scene svg{display:block;width:100%;border-radius:18px;border:1px solid var(--line)}
+.ask{display:grid;gap:10px;margin-top:12px}.ask .q{font-size:20px;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.opt{display:flex;gap:10px;align-items:center;text-align:start;min-height:54px;padding:8px 14px;border-radius:16px;background:var(--sp);border:2px solid var(--line);font-size:18px;font-weight:700}
+.opt.ok{border-color:var(--ok);background:#163F35}.opt.no{border-color:var(--no);background:#40202C}
+.stamps{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.stamp{display:grid;justify-items:center;gap:2px;width:110px;padding:8px 4px;border-radius:50%;aspect-ratio:1;align-content:center;border:3px dashed var(--line);color:var(--mute);font-weight:700;font-size:14px}
+.stamp img{width:52px;height:52px;opacity:.3;background:#fff;border-radius:50%}.stamp.got{border:3px solid var(--sun);color:var(--sun);background:#2A3B2A33}.stamp.got img{opacity:1}
+.rule{background:var(--ink);color:#0B2A44;border-radius:18px;padding:14px 18px;font-size:20px;font-weight:700;text-align:center}
+.cert{background:#FFFAF0;color:#3A2A10;border:8px double #F08A1C;border-radius:22px;padding:24px;text-align:center}
+.cert h1{color:#C25A00}.cert .nm{font-size:34px;font-weight:900;color:#0B3A57;border-bottom:2px dashed #C98B4E;display:inline-block;padding:0 30px}
+.cert img{width:150px;border-radius:50%}
+@media print{body{background:#fff}.topbar,.guide,#main{display:none!important}.cert{border-color:#F08A1C}}
+@media(max-width:640px){.forged{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar" id="top"></div>
+  <div class="guide"><div id="g"></div><div class="bubble"><span id="msg"></span></div></div>
+  <div id="main">
+    <h1>🏁 المهمة الكبرى: رحلة نَدى الغامرة</h1>
+    <p class="sub">كل المسارات تلتقي هنا! استكشف دورة الماء في البيئة الغامرة، ثم ساعد نَدى في رحلتها، واكتب ادعاءك العلمي، وافتح خريطة القطرة.</p>
+    <div class="steps"><a href="#s1">1. البيئة الغامرة</a><a href="#s2">2. رحلة القطرة</a><a href="#s3">3. الادعاء والدليل والتفسير</a><a href="#s4">4. اختبار المستكشف</a></div>
+
+    <section class="card" id="s1">
+      <h2>1. البيئة الغامرة: Experience the Water Cycle</h2>
+      <div class="forged"><div><b>🌍 Forged STEM — تجربة دورة الماء ثلاثية الأبعاد</b><p class="sub" style="margin:4px 0 0">حرّك المشهد وشغّله، وتابع ما يحدث للماء في كل مرحلة. ركّز على التغيّرات: ماذا يصعد؟ أين يتجمّع؟ ماذا يسقط؟ أين يجري؟</p></div>
+        <a class="btn" href="https://app.stemforged.com/hub/learnandplay/experience/experience-the-water-cycle-18490" target="_blank" rel="noopener">افتح التجربة الغامرة</a></div>
+      <p class="sub" style="margin-top:12px">سجّل ملاحظاتك في ورقة العمل (تُحفظ في جهازك):</p>
+      <table class="obs" id="obs"></table>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn small ghost" id="copyObs">انسخ ملاحظاتي للمعلم</button></div>
+    </section>
+
+    <section class="card" id="s2">
+      <h2>2. رحلة القطرة التفاعلية</h2>
+      <p class="sub">نَدى في البحر الآن. اختر المرحلة التالية في رحلتها، ثم أجب عن سؤال المرحلة لتربح ختمها.</p>
+      <div id="scene"></div>
+      <div class="ask" id="ask"></div>
+      <div class="stamps" id="stamps"></div>
+    </section>
+
+    <section class="card" id="s3">
+      <h2>3. الادعاء والدليل والتفسير</h2>
+      <div id="cer"></div>
+    </section>
+
+    <section class="card" id="s4">
+      <h2>4. اختبار المستكشف المعتمد</h2>
+      <p>عشرة أسئلة في ثلاثة مستويات (اختيار مصوّر، ومطابقة، وتفسير). تحتاج <b>8 من 10</b> لتفتح خريطة القطرة وتحصل على الوسام.</p>
+      <a class="btn" href="check/">ابدأ اختبار المستكشف</a>
+    </section>
+  </div>
+  <section id="certBox" hidden></section>
+</div>
+<div id="toast" class="toast" role="status"></div>
+<script src="../assets/art.js"></script>
+<script src="../assets/nada.js"></script>
+<script>
+{
+const {$, esc, sfx, toast} = U, A = ART, KEY = "nada-mission-v1";
+U.topbar($("top"), "");
+$("g").innerHTML = U.guide("happy");
+const st = U.load(KEY, { obs: ["", "", "", ""], stage: 0, stamps: [], cer: [] });
+const nm = U.name();
+const from = U.params.get("from");
+$("msg").textContent = (nm ? `أهلًا يا ${nm}! ` : "") + (from ? "أحسنت في مسارك! " : "") + "أنا نَدى، قطرة من مياه الخليج. ساعدني لأعرف ترتيب رحلتي وما يحدث لي في كل مرحلة!";
+
+/* ---------- 1. ورقة الملاحظات ---------- */
+const SN = ["التبخّر", "التكاثف", "الهطول", "الجريان السطحي"];
+$("obs").innerHTML = `<tr><th>المرحلة</th><th>ماذا لاحظت في البيئة الغامرة؟</th></tr>` + SN.map((n, i) => `<tr><td><b>${n}</b></td><td><textarea data-i="${i}" placeholder="اكتب ما شاهدته...">${esc(st.obs[i] || "")}</textarea></td></tr>`).join("");
+$("obs").addEventListener("input", e => { const t = e.target.closest("textarea"); if (!t) return; st.obs[+t.dataset.i] = t.value; U.save(KEY, st); });
+$("copyObs").onclick = async () => { const txt = ["رحلة نَدى — ملاحظات البيئة الغامرة", nm ? "الاسم: " + nm : "", ...SN.map((n, i) => `${n}: ${st.obs[i] || "—"}`)].filter(Boolean).join("\n");
+  try { await navigator.clipboard.writeText(txt); toast("نُسخت ملاحظاتك"); } catch (e) { toast("تعذّر النسخ، التقط صورة للشاشة"); } };
+
+/* ---------- 2. رحلة القطرة ---------- */
+const STAGES = [
+  { k: "evap", n: "التبخّر", img: "st_evap.png", pos: [720, 250], form: "vapor", lab: [800, 288],
+    q: "ماذا يحدث لنَدى في مرحلة التبخّر؟", o: ["تسخّنها الشمس فتتحوّل من سائل إلى بخار يصعد إلى أعلى", "تسقط من الغيمة", "تجري في النهر"], c: 0,
+    info: "تعمل الطاقة الشمسية على تبخير مياه البحار والمحيطات، فيتحوّل الماء السائل إلى بخار ماء." },
+  { k: "cond", n: "التكاثف", img: "st_cond.png", pos: [520, 120], form: "drop", s: .36, lab: [500, 192],
+    q: "ماذا يحدث لنَدى في مرحلة التكاثف؟", o: ["تتبخّر من البحر", "يبرد البخار في الأعلى فيتكاثف قطرات صغيرة تتجمع غيومًا", "تتسرّب في التربة"], c: 1,
+    info: "يصعد بخار الماء إلى أعلى فيبرد، ثم يتكاثف على شكل قطرات ماء، وتتشكّل الغيوم." },
+  { k: "rain", n: "الهطول", img: "st_rain.png", pos: [200, 400], form: "drop", lab: [330, 264],
+    q: "ماذا يحدث لنَدى في مرحلة الهطول؟", o: ["تثقل القطرات في الغيمة فتسقط مطرًا أو ثلجًا أو بَرَدًا", "تصعد بخارًا", "تبقى في الغيمة إلى الأبد"], c: 0,
+    info: "عندما يزداد تكاثف بخار الماء في الغيوم يهطل على هيئة مطر أو ثلج أو بَرَد." },
+  { k: "run", n: "الجريان السطحي", img: "st_run.png", pos: [560, 500], form: "drop", lab: [590, 562],
+    q: "ماذا يحدث لنَدى في مرحلة الجريان السطحي؟", o: ["تتجمّد في الجبل", "تتحوّل إلى غيمة", "تجري على سطح الأرض في السيول والأنهار إلى البحر، ويتسرّب بعض الماء في الأرض"], c: 2,
+    info: "يجري الماء الساقط على شكل سيول، ويصب في الأنهار والبحار، وبعضه يتسرّب في الأرض ويصبح مياهًا جوفية." }
+];
+const HOME = [800, 520], BASE = .55;
+if (st.stamps.length > st.stage) st.stamps = st.stamps.slice(0, st.stage);
+let phase = st.stage === 4 && st.stamps.length === 4 ? "done" : st.stage > st.stamps.length ? "answer" : "choose";
+let pos = phase === "done" || st.stage === 0 ? HOME.slice() : STAGES[st.stage - 1].pos.slice(), form = phase !== "done" && st.stage === 1 ? "vapor" : "drop", sc = phase !== "done" && st.stage === 2 ? .36 : BASE, t = 0, anim = null;
+function sceneSvg() {
+  const labs = STAGES.filter((s, i) => st.stamps.includes(s.k)).map(s => A.label(s.lab[0], s.lab[1], s.n, { bg: "#FFF3D6", bc: "#F08A1C", s: 24 })).join("");
+  return A.cycleScene(1000, 600, { t, labels: false }).replace("</svg>", `${labs}${A.nada(pos[0], pos[1], sc, { form, mood: form === "vapor" ? "wow" : "happy", wave: phase === "done" })}</svg>`);
+}
+function loop() { t += .006; $("scene").innerHTML = sceneSvg(); anim = requestAnimationFrame(loop); }
+function moveTo(target, f, s2, cb) {
+  const from = pos.slice(), s1 = sc, t0 = performance.now(), D = 1600;
+  form = f;
+  const step = now => { const k = Math.min(1, (now - t0) / D), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    pos = [from[0] + (target[0] - from[0]) * e, from[1] + (target[1] - from[1]) * e - Math.sin(k * Math.PI) * 40]; sc = s1 + (s2 - s1) * e;
+    if (k < 1) requestAnimationFrame(step); else cb && cb(); };
+  requestAnimationFrame(step);
+}
+const ORDER = [2, 0, 3, 1];
+function drawAsk() {
+  const done = st.stamps.length;
+  $("stamps").innerHTML = STAGES.map(s => `<div class="stamp${st.stamps.includes(s.k) ? " got" : ""}"><img src="../img/${s.img}" alt="">${s.n}</div>`).join("");
+  if (phase === "done") {
+    $("ask").innerHTML = `<div class="fb ok"><b>أكملت دورة الماء! 🎉</b> عادت نَدى إلى البحر، وستسخّنها الشمس من جديد لتبدأ رحلة جديدة. دورة الماء <b>مستمرة</b>.</div><div><button class="btn small ghost" id="replay">أعد الرحلة</button></div>`;
+    $("replay").onclick = () => { st.stage = 0; st.stamps = []; U.save(KEY, st); pos = HOME.slice(); form = "drop"; sc = BASE; phase = "choose"; drawAsk(); };
+    return;
+  }
+  if (phase === "choose") {
+    const where = st.stage === 0 ? "في البحر، والشمس تسطع فوقي" : `في مرحلة «${STAGES[st.stage - 1].n}»`;
+    $("ask").innerHTML = `<div class="q">نَدى الآن ${where}. إلى أين أذهب بعد ذلك؟</div><div class="opts">${ORDER.map(i => `<button class="opt" data-i="${i}">${STAGES[i].n}</button>`).join("")}</div><div id="fb"></div>`;
+  } else {
+    const S = STAGES[st.stage - 1];
+    $("ask").innerHTML = `<div class="fb hint">${esc(S.info)} <span style="color:var(--mute)">(ص 18)</span></div><div class="q">${esc(S.q)}</div><div class="opts">${S.o.map((o, j) => `<button class="opt" data-j="${j}">${esc(o)}</button>`).join("")}</div><div id="fb"></div>`;
+  }
+}
+$("ask").addEventListener("click", e => {
+  const b = e.target.closest(".opt"); if (!b) return;
+  if (phase === "choose") {
+    const i = +b.dataset.i;
+    if (i === st.stage) { b.classList.add("ok"); sfx.ok(); const S = STAGES[i];
+      $("fb").innerHTML = `<div class="fb ok">صحيح! هيا إلى «${S.n}».</div>`;
+      moveTo(S.pos, S.form, S.s || BASE, () => { st.stage = i + 1; U.save(KEY, st); phase = "answer"; drawAsk(); });
+    } else { b.classList.add("no"); sfx.no();
+      const hint = st.stage === 0 ? "تلميح: ما الذي تفعله حرارة الشمس بماء البحر أولًا؟" : st.stage === 1 ? "تلميح: البخار صعد إلى أعلى حيث الجو أبرد. ماذا يحدث له؟" : st.stage === 2 ? "تلميح: القطرات في الغيمة كثرت وثقلت. ماذا يحدث لها؟" : "تلميح: الماء سقط على الجبل. إلى أين يتحرك؟";
+      $("fb").innerHTML = `<div class="fb no">ليس الآن. ${hint}</div>`; }
+  } else if (phase === "answer") {
+    const S = STAGES[st.stage - 1], j = +b.dataset.j;
+    if (j === S.c) { b.classList.add("ok"); sfx.win(); if (!st.stamps.includes(S.k)) st.stamps.push(S.k); U.save(KEY, st);
+      if (st.stage === 4) { moveTo(HOME, "drop", BASE, () => { phase = "done"; drawAsk(); }); $("fb").innerHTML = `<div class="fb ok">ربحت ختم «${S.n}»! نَدى تعود إلى البحر...</div>`; }
+      else { phase = "choose"; drawAsk(); toast(`🏅 ربحت ختم «${S.n}»`); }
+    } else { b.classList.add("no"); sfx.no(); $("fb").innerHTML = `<div class="fb no">اقرأ المعلومة في الأعلى مرة أخرى، ثم حاول.</div>`; }
+  }
+});
+loop(); drawAsk();
+
+/* ---------- 3. الادعاء والدليل والتفسير ---------- */
+const CER = [
+  { h: "الادعاء", q: "اختر الادعاء العلمي الصحيح عن رحلة الماء:", o: ["يتحرّك الماء في دورة مستمرة بالترتيب: تبخّر، ثم تكاثف، ثم هطول، ثم جريان سطحي", "المطر يأتي من البحر مباشرة دون مراحل", "دورة الماء تحدث مرة واحدة ثم تتوقف"], c: 0 },
+  { h: "الدليل", q: "أيّ دليل شاهدته في البيئة الغامرة يدعم الادعاء؟", o: ["الغيوم بيضاء اللون", "رأيت البخار يصعد من البحر بحرارة الشمس، ثم تكوّنت الغيوم، ثم سقط المطر وجرى إلى البحر", "الجبل مرتفع"], c: 1 },
+  { h: "التفسير", q: "لماذا تسير المراحل بهذا الترتيب؟", o: ["لأن الغيوم تحب المطر", "لأن الحرارة تحوّل الماء إلى بخار، والبرودة في الأعلى تحوّل البخار إلى قطرات، والقطرات الثقيلة تسقط ثم تجري إلى البحر", "لأن الرياح تصنع الماء"], c: 1 }
+];
+function drawCer() {
+  const k = st.cer.length;
+  let h = CER.slice(0, k).map(c => `<div class="fb ok"><b>${c.h}:</b> ${esc(c.o[c.c])}</div>`).join("");
+  if (k < 3) { const c = CER[k]; h += `<div class="ask"><div class="q">${k + 1}. ${c.h}: ${esc(c.q)}</div><div class="opts">${c.o.map((o, j) => `<button class="opt" data-j="${j}">${esc(o)}</button>`).join("")}</div><div id="cfb"></div></div>`; }
+  else h += `<div class="rule" style="margin-top:12px">🔓 سرّ دورة الماء<br>الشمس تسخّن ماء البحر فيتبخّر، ويبرد البخار في الأعلى فيتكاثف غيومًا، وعندما تثقل القطرات تهطل، ثم يجري الماء على الأرض إلى البحر... وتبدأ الرحلة من جديد.</div>`;
+  $("cer").innerHTML = h;
+}
+$("cer").addEventListener("click", e => { const b = e.target.closest(".opt"); if (!b) return; const c = CER[st.cer.length];
+  if (+b.dataset.j === c.c) { st.cer.push(1); U.save(KEY, st); sfx.ok(); drawCer(); }
+  else { b.classList.add("no"); sfx.no(); $("cfb").innerHTML = `<div class="fb no">فكّر: هل هذا عن <b>ترتيب المراحل</b> وأسبابها؟</div>`; } });
+drawCer();
+
+/* ---------- الشهادة ---------- */
+if (U.params.get("cert")) {
+  const ck = U.load("nada-mission-check-v1", { tries: [] }), last = ck.tries.filter(x => x.pass).pop();
+  $("certBox").hidden = false; $("main").hidden = true;
+  $("certBox").innerHTML = last ? `<div class="cert"><img src="../img/badge.jpg" alt="وسام مستكشف دورة الماء"><h1>شهادة مستكشف دورة الماء المعتمد</h1>
+    <p>تشهد نَدى، قطرة الخليج، بأن المستكشف:</p><p class="nm">${esc(nm || "..........")}</p>
+    <p>حلّل تسلسل مراحل دورة الماء (التبخّر، والتكاثف، والهطول، والجريان السطحي) وما يحدث في كل مرحلة، واجتاز اختبار المستكشف المعتمد بنتيجة <b>${last.got} من ${last.n}</b>.</p>
+    <p class="sub" style="color:#7A5A2A">${esc(last.at)}</p><button class="btn" onclick="print()">اطبع الشهادة</button></div>`
+    : `<div class="card"><h2>الشهادة</h2><p>تظهر الشهادة بعد اجتياز اختبار المستكشف المعتمد (8 من 10).</p><a class="btn" href="check/">ابدأ الاختبار</a> <a class="btn ghost" href="./">ارجع إلى المهمة</a></div>`;
+  $("msg").textContent = last ? "مبارك! فتحت خريطة القطرة. أنا فخورة بك!" : "لم تجتز الاختبار بعد. أنا متأكدة أنك تستطيع!";
+}
+}
+</script>
+</body>
+</html>

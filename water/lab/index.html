@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر الطقس — رحلة نَدى</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+.simbox{display:grid;gap:10px;justify-items:center}.simbox svg{width:100%;max-width:620px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.pano{position:relative;width:100%;max-width:640px;overflow:hidden;border-radius:16px;border:1px solid var(--line);cursor:grab;touch-action:pan-y}
+.pano .strip{display:flex;width:200%;transition:transform .2s}.pano .strip img{width:50%;display:block}
+.hot{position:absolute;width:44px;height:44px;border-radius:50%;background:#FFB23Fdd;border:3px solid #fff;font-weight:900;color:#14243A;display:grid;place-items:center;animation:pulse 1.4s infinite}
+.hot.got{background:#5BD69A;animation:none}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.ev{display:grid;gap:6px;margin-top:8px}.ev div{background:var(--sp);border-inline-start:5px solid var(--ok);border-radius:10px;padding:6px 10px}
+.ext{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:8px 0}
+.ext a{display:grid;gap:4px;padding:12px;border-radius:16px;border:2px solid var(--accent);background:var(--sp);text-decoration:none;color:var(--ink)}.ext a b{color:var(--accent)}.ext a span{color:var(--mute);font-size:14px}
+.prob{background:var(--sp);border:2px solid var(--accent);border-radius:16px;padding:10px 14px}
+</style>
+</head>
+<body>
+<div id="toast" class="toast" role="status"></div>
+<script src="../assets/art.js"></script>
+<script src="../assets/nada.js"></script>
+<script>
+{
+const A = ART, T = A.T;
+const box = (vb, body) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+const PROB = `<div class="prob"><b>📨 المشكلة البحثية</b><p style="margin:4px 0 0">تعطّل قارب الصيّاد «أبو حمد» عند جزيرة صغيرة قرب البحرين في يوم صيفي حار. عنده ماء بحر مالح لا يُشرب، ووعاء، وكوب، وغطاء بلاستيكي شفاف، وحجر صغير. <b>كيف يحصل على ماء عذب للشرب باستخدام الشمس؟ وما علاقة ذلك بدورة الماء؟</b></p></div>`;
+function stillSvg(o) {
+  const n = o.drops || 0;
+  return box("0 0 640 360", `<defs><linearGradient id="ls" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.shade ? "#9BB7C9" : "#5EC3F2"}"/><stop offset="1" stop-color="#E9F9FF"/></linearGradient></defs>
+    <rect width="640" height="360" fill="url(#ls)"/>${o.shade ? A.cloud(500, 70, .9, { dark: true }) : A.sun(540, 70, 42, { glow: true })}
+    <ellipse cx="320" cy="320" rx="300" ry="50" fill="#F2D59B"/>
+    <g transform="translate(320,240)">
+      <path d="M-160,-30 h320 l-30,80 h-260z" fill="#9E7B5A"/><path d="M-150,-24 h300 l-26,64 h-248z" fill="#2A9BD6"/>
+      ${A.vapor(-80, -14, 60, 2, o.t || 0, { c: "#fff", gap: 160, op: o.shade ? .35 : .9 })}
+      <path d="M-170,-34 L0,26 L170,-34" stroke="#D6F1FF" stroke-width="8" fill="#E8F8FF" fill-opacity=".45"/><circle cx="0" cy="16" r="12" fill="#7A7A7A"/>
+      <path d="M-34,4 h68 l-8,34 h-52z" fill="#F4F4F4" stroke="#9AA" stroke-width="3"/><rect x="-28" y="${36 - Math.min(n, 10) * 1.6}" width="56" height="${Math.min(n, 10) * 1.6}" fill="#4CC3EE"/>
+    </g>${T(320, 30, o.shade ? "في الظل" : "في الشمس", { s: 22, c: "#0B2A44", st: "#fff" })}${T(110, 340, `ماء عذب: ${n} قطرة`, { s: 20, c: "#0B2A44", st: "#fff" })}`);
+}
+window.ST = {
+  key: "nada-lab-v1", color: "#4FD1E8",
+  title: "🔵 مختبر الطقس",
+  sub: "التعلم القائم على المشكلات: مشكلة حقيقية، وأدلة في بيئة 360°، ونموذج تبنيه، وتوقّع تبرّره.",
+  check: { href: "check/", label: "اختبار مختبر الطقس" },
+  stations: [
+    { t: "المشكلة", s: ["W7"], say: "وصلتنا رسالة عاجلة من البحر! اقرأ المشكلة جيدًا، وحدّد ما نعرفه وما نحتاج إليه.",
+      html: PROB, fig: `<img src="../img/lab.jpg" alt="جزيرة صغيرة عليها مقطّر شمسي">`,
+      act: { type: "mcq", q: "ما أهم شيء يحتاج إليه الصيّاد ليفصل الماء العذب عن الملح؟", o: ["أن يحرّك الماء بسرعة", "حرارة الشمس لتبخير الماء، وسطح بارد ليتكاثف عليه البخار", "أن يضيف ملحًا أكثر"], c: 1,
+        ok: "بداية بحث ممتازة! سنختبر هذه الفكرة.", no: "فكّر في دورة الماء: كيف يصبح ماء البحر المالح مطرًا عذبًا؟" } },
+    { t: "اجمع الأدلة 360°", s: ["W1", "W2"], say: "ادخل المختبر البانورامي، واسحب الصورة لتنظر حولك، والمس النقاط البرتقالية لتجمع خمسة أدلة.",
+      html: `<p>اسحب الصورة يمينًا ويسارًا، والمس كل نقطة برتقالية.</p><div class="ext"><a href="https://share.360photo.cam/jG5V3" target="_blank" rel="noopener"><b>🌐 تجربة 360° الغامرة</b><span>بيئة بانورامية من مشروع دورة الماء</span></a></div>`,
+      fig: "",
+      act: { type: "sim", q: "اجمع الأدلة الخمسة", mount: (el, done, fb) => {
+        const H = [
+          { x: 86, y: 18, p: 0, t: "☀️ الشمس: حرارتها تسخّن الماء في الوعاء." },
+          { x: 15, y: 78, p: 0, t: "🌊 ماء البحر مالح، لكن الملح لا يتبخّر مع الماء." },
+          { x: 63, y: 56, p: 1, t: "🫙 الغطاء الشفاف أبرد من البخار، فتتكوّن عليه قطرات (تكاثف)." },
+          { x: 50, y: 63, p: 1, t: "🪨 الحجر يجعل الغطاء مائلًا، فتنزلق القطرات وتسقط في الكوب." },
+          { x: 58, y: 76, p: 1, t: "🥛 الماء في الكوب عذب: تبخّر الماء وبقي الملح." }
+        ];
+        const got = new Set(); let off = 0;
+        el.innerHTML = `<div class="pano" id="pano"><div class="strip" id="strip"><img src="../img/lab.jpg" alt="الجزيرة"><img src="../img/lab_labels.jpg" alt="المقطّر الشمسي عن قرب"></div>${H.map((h, i) => `<button class="hot" data-i="${i}" style="left:calc(${h.x}% - 22px);top:calc(${h.y}% - 22px)">${i + 1}</button>`).join("")}</div>
+          <div class="tools" style="display:flex;gap:8px;justify-content:center;margin-top:8px"><button class="btn small ghost" id="lt">← انظر يسارًا</button><button class="btn small ghost" id="rt">انظر يمينًا →</button></div><div class="ev" id="ev"></div>`;
+        const pano = el.querySelector("#pano"), strip = el.querySelector("#strip");
+        const place = () => { strip.style.transform = `translateX(${off * 50}%)`; el.querySelectorAll(".hot").forEach(b => { const h = H[+b.dataset.i]; b.hidden = h.p !== off; }); };
+        place();
+        let sx = null; pano.addEventListener("pointerdown", e => sx = e.clientX); pano.addEventListener("pointerup", e => { if (sx !== null && Math.abs(e.clientX - sx) > 40) { off = e.clientX < sx ? 1 : 0; place(); } sx = null; });
+        el.querySelector("#lt").onclick = () => { off = 1; place(); }; el.querySelector("#rt").onclick = () => { off = 0; place(); };
+        pano.onclick = e => { const b = e.target.closest(".hot"); if (!b) return; const i = +b.dataset.i; if (got.has(i)) return;
+          got.add(i); b.classList.add("got"); U.sfx.ok(); el.querySelector("#ev").insertAdjacentHTML("beforeend", `<div>${H[i].t}</div>`);
+          if (got.size === H.length) { fb(true, "جمعت الأدلة الخمسة! أنت جاهز لبناء المقطّر."); done(true); } else U.toast(`دليل جديد! (${got.size} من 5)`); };
+      } } },
+    { t: "ابنِ المقطّر", s: ["W5"], say: "الآن ابنِ المقطّر الشمسي خطوة خطوة. رتّب الخطوات كما يفعل المهندسون.",
+      html: `<p>المهندسون يرتّبون خطوات البناء قبل التنفيذ.</p><p>فكّر: ماذا نضع أولًا؟ وماذا نضع فوق الكوب؟</p>`,
+      fig: `<img src="../img/lab_labels.jpg" alt="أجزاء المقطّر الشمسي">`,
+      act: { type: "order", q: "المس الخطوات بالترتيب الصحيح", items: ["نضع ماء البحر في الوعاء", "نضع الكوب الفارغ في وسط الوعاء", "نغطّي الوعاء بالغطاء الشفاف", "نضع الحجر على الغطاء فوق الكوب", "نترك المقطّر في الشمس"],
+        ok: "تصميم هندسي صحيح! المقطّر جاهز للعمل.", no: "فكّر: لا نضع الحجر قبل الغطاء، ولا نغطّي قبل وضع الكوب. اضغط «من جديد»." } },
+    { t: "توقّع وجرّب", s: ["W6", "W7"], say: "توقّع أولًا: أين يجمع المقطّر ماءً عذبًا أكثر، في الشمس أم في الظل؟ ثم شغّل التجربة.",
+      html: `<p>الباحث <b>يتوقّع</b> ثم <b>يجرّب</b> ثم <b>يقارن</b>.</p><p>شغّل المقطّر في الشمس ثم في الظل، وقارن عدد القطرات.</p>`,
+      fig: "",
+      act: { type: "sim", q: "شغّل التجربتين، ثم اختر الاستنتاج", mount: (el, done, fb) => {
+        const R = { sun: null, shade: null }; let run = null, t = 0;
+        const draw = () => el.querySelector("#sv").innerHTML = stillSvg({ shade: run === "shade", drops: run ? Math.floor(t * (run === "sun" ? 10 : 3)) : 0, t });
+        el.innerHTML = `<div class="simbox"><div id="sv" style="width:100%;max-width:620px"></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn small" id="b1">☀️ شغّل في الشمس</button><button class="btn small" id="b2">☁️ شغّل في الظل</button></div><div id="tb"></div><div id="qq" style="width:100%"></div></div>`;
+        draw();
+        const go = k => { run = k; t = 0; const st = performance.now(); const f = now => { if (!el.isConnected) return; t = Math.min(1, (now - st) / 2500); draw(); if (t < 1) requestAnimationFrame(f); else { R[k] = Math.floor(10 * (k === "sun" ? 1 : .3)); table(); } }; requestAnimationFrame(f); };
+        const table = () => { el.querySelector("#tb").innerHTML = `<table style="border-collapse:collapse;text-align:center"><tr><th style="padding:4px 12px">المكان</th><th style="padding:4px 12px">القطرات</th></tr><tr><td>في الشمس</td><td>${R.sun ?? "—"}</td></tr><tr><td>في الظل</td><td>${R.shade ?? "—"}</td></tr></table>`;
+          if (R.sun !== null && R.shade !== null) el.querySelector("#qq").innerHTML = `<div class="opts"><button class="opt" data-a="0"><i>أ</i>في الظل أكثر، لأن الظل بارد</button><button class="opt" data-a="1"><i>ب</i>في الشمس أكثر، لأن الحرارة تزيد التبخّر</button><button class="opt" data-a="2"><i>ج</i>لا فرق بينهما</button></div>`; };
+        el.querySelector("#b1").onclick = () => go("sun"); el.querySelector("#b2").onclick = () => go("shade");
+        el.onclick = e => { const a = e.target.closest(".opt"); if (!a) return;
+          if (a.dataset.a === "1") { a.classList.add("ok"); fb(true, "استنتاج مدعوم بالأدلة: في الشمس 10 قطرات، وفي الظل 3 فقط. الحرارة تزيد التبخّر."); done(true); }
+          else { a.classList.add("no"); fb(false, "ارجع إلى الجدول: أين كان عدد القطرات أكبر؟"); } };
+      } } },
+    { t: "اربط بالطبيعة", s: ["W1", "W2", "W3"], say: "المقطّر دورة ماء صغيرة! صنّف ما يحدث فيه حسب مراحل دورة الماء.",
+      html: `<p>المقطّر الشمسي <b>نموذج</b> لدورة الماء: الوعاء مثل البحر، والغطاء مثل الهواء البارد في الأعلى، والقطرات الساقطة مثل المطر.</p><p>وهكذا تعمل محطات <b>تحلية مياه البحر</b> بفكرة قريبة: تبخير ثم تكثيف.</p>`,
+      fig: `<img src="../img/cycle.jpg" alt="شكل دورة الماء">`,
+      act: { type: "sort", q: "صنّف ما يحدث في المقطّر حسب المرحلة", bins: ["التبخّر", "التكاثف", "الهطول"],
+        items: [["ماء البحر يسخن في الوعاء", 0], ["بخار يصعد من الوعاء", 0], ["قطرات تتكوّن على الغطاء", 1], ["الغطاء البارد يجمع البخار", 1], ["قطرة تنزلق وتسقط في الكوب", 2], ["الكوب يمتلئ بقطرات ساقطة", 2]],
+        ok: "تحليل ممتاز! المقطّر يحاكي التبخّر والتكاثف والهطول.", no: "فكّر: هل هذا صعود (تبخّر)، أم تجمّع قطرات (تكاثف)، أم سقوط (هطول)؟" } }
+  ]
+};
+}
+</script>
+<script src="../assets/stations.js"></script>
+</body>
+</html>

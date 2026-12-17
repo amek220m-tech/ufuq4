@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بعثة الغيمة — رحلة نَدى</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+.simbox{display:grid;gap:10px;justify-items:center}.simbox svg{width:100%;max-width:560px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ext{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:8px 0}
+.ext a{display:grid;gap:4px;padding:12px;border-radius:16px;border:2px solid var(--accent);background:var(--sp);text-decoration:none;color:var(--ink)}.ext a b{color:var(--accent)}.ext a span{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<div id="toast" class="toast" role="status"></div>
+<script src="../assets/art.js"></script>
+<script src="../assets/nada.js"></script>
+<script>
+{
+const A = ART, T = A.T;
+const box = (vb, body) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+function jarSvg(o) {
+  return box("0 0 600 360", `<rect width="600" height="360" fill="#EAF7FF"/><rect y="300" width="600" height="60" fill="#C98B4E"/>
+    <g transform="translate(300,290)">
+    <rect x="-100" y="-190" width="200" height="200" rx="28" fill="#DDF3FF" opacity=".6" stroke="#9FC9E0" stroke-width="5"/>
+    ${o.water ? `<rect x="-96" y="-50" width="192" height="56" rx="20" fill="#4CC3EE" opacity=".85"/>` : ""}
+    ${o.water ? A.vapor(0, -56, 90, 3, o.t || 0, { c: "#7FB8D6", gap: 50 }) : ""}
+    ${o.cloud ? A.cloud(0, -150, .5, { op: o.light ? .95 : .45 }) : ""}
+    <rect x="-110" y="-214" width="220" height="28" rx="10" fill="#A9B7C6"/>
+    ${o.ice ? [-66, -22, 22, 66].map((x, i) => `<rect x="${x - 18}" y="-250" width="36" height="34" rx="6" fill="#F4FCFF" stroke="#9FD8F0" stroke-width="3" transform="rotate(${i * 7 - 10} ${x} -233)"/>`).join("") : ""}
+    ${o.ice && o.water ? [-70, -30, 10, 50].map(x => `<path d="M${x},-182 q-6,12 0,16 q6,-4 0,-16z" fill="#2AA3DD"/>`).join("") : ""}
+    </g>${o.light ? `<path d="M560,120 L360,150 L360,230z" fill="#FFF7C2" opacity=".55"/><circle cx="565" cy="118" r="22" fill="#FFF7C2" stroke="#1E5BB8" stroke-width="6"/>` : ""}
+    ${T(300, 345, o.msg || "", { s: 20, c: "#fff" })}`);
+}
+window.ST = {
+  key: "nada-recon-v1", color: "#FFD166",
+  title: "🟡 بعثة الغيمة",
+  sub: "الاستقصاء الموجّه: تجرّب وتلاحظ وتستنتج. اعمل مع زميلك، وسجّلا ملاحظاتكما.",
+  check: { href: "check/", label: "اختبار بعثة الغيمة" },
+  stations: [
+    { t: "غيمة في جرّة", s: ["W1", "W2"], say: "سنصنع غيمة صغيرة داخل جرّة، مثل نشاط الكتاب صفحة 17. نفّذ الخطوات بالترتيب!",
+      html: `<p>نشاط الكتاب (ص 17): <b>أعمل نموذجًا يوضح تشكّل الغيوم</b>.</p><p>1) نضع ماءً دافئًا في الجرّة. 2) نضع الثلج فوق الغطاء. 3) نسلّط ضوء المصباح لنرى الغيمة.</p>`,
+      fig: `<img src="../img/jar.jpg" alt="جرّة فيها ماء دافئ وعلى غطائها ثلج ومصباح يدوي">`,
+      act: { type: "sim", q: "نفّذ الخطوات الثلاث بالترتيب، ثم أجب", mount: (el, done, fb) => {
+        const o = { water: false, ice: false, light: false, cloud: false, t: 0, msg: "" }; let anim;
+        const draw = () => { el.querySelector(".simbox").firstElementChild.outerHTML = jarSvg(o); };
+        el.innerHTML = `<div class="simbox">${jarSvg(o)}<div class="tools"><button class="btn small" data-k="water">1) صبّ ماءً دافئًا</button><button class="btn small" data-k="ice">2) ضع الثلج على الغطاء</button><button class="btn small" data-k="light">3) سلّط المصباح</button></div><div id="qq"></div></div>`;
+        const tick = () => { if (!el.isConnected || !el.querySelector(".simbox")) return; o.t += .01; draw(); anim = requestAnimationFrame(tick); }; tick();
+        el.onclick = e => {
+          const b = e.target.closest("[data-k]");
+          if (b) { const k = b.dataset.k;
+            if (k === "ice" && !o.water) return U.toast("ابدأ بالخطوة الأولى: الماء الدافئ");
+            if (k === "light" && !o.ice) return U.toast("ضع الثلج أولًا");
+            o[k] = true; U.sfx.tap(); b.disabled = true;
+            if (k === "water") U.toast("لاحظ: البخار يصعد من الماء الدافئ (تبخّر)");
+            if (k === "ice") { o.cloud = true; U.toast("لاحظ: قطرات تحت الغطاء، وغيمة خفيفة (تكاثف)"); }
+            if (k === "light") { U.toast("الآن نرى الغيمة بوضوح!"); el.querySelector("#qq").innerHTML = `<div class="opts" style="width:100%"><button class="opt" data-a="1"><i>أ</i>الثلج برّد البخار فتكاثف قطرات صغيرة كوّنت غيمة</button><button class="opt" data-a="0"><i>ب</i>المصباح صنع الغيمة بضوئه</button></div>`; }
+            return; }
+          const a = e.target.closest(".opt"); if (!a) return;
+          if (a.dataset.a === "1") { a.classList.add("ok"); fb(true, "استنتاج صحيح! تبخّر الماء الدافئ، ثم برد البخار عند الغطاء فتكاثف."); cancelAnimationFrame(anim); done(true); }
+          else { a.classList.add("no"); fb(false, "المصباح يساعدنا على الرؤية فقط. ما الذي برّد البخار؟"); }
+        };
+      } } },
+    { t: "غيمة أم ضباب؟", s: ["W2"], say: "الغيوم أنواع، والضباب غيمة قريبة من الأرض! قارن بينهما.",
+      html: `<p><b>الغيمة</b> تجمّع من قطرات الماء الصغيرة أو بلورات الثلج في الجو.</p><p>منها <b>الركامية</b> (مثل القطن)، و<b>الريشية</b> (رفيعة عالية)، و<b>الطبقية</b>.</p><p><b>الضباب</b> غيوم طبقية تتكوّن <b>بالقرب من سطح الأرض</b>، ونراه في صباحات الشتاء في البحرين.</p>`,
+      fig: box("0 0 600 320", `<defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD9F5"/><stop offset="1" stop-color="#F2FBFF"/></linearGradient></defs><rect width="600" height="320" fill="url(#fg)"/>${A.cloud(150, 80, .8)}${A.cloud(430, 70, .6)}<rect y="250" width="600" height="70" fill="#E8D6B0"/>${A.palm(500, 270, .6)}<rect y="200" width="600" height="80" fill="#fff" opacity=".7"/>${A.label(150, 150, "غيمة في السماء", { s: 18 })}${A.label(300, 235, "ضباب قرب الأرض", { s: 18 })}`),
+      act: { type: "mcq", q: "ما الفرق بين الغيمة والضباب؟", o: ["الضباب ليس ماءً", "الضباب غيمة تتكوّن قريبًا من سطح الأرض", "الغيوم تتكوّن من دخان"], c: 1,
+        ok: "أحسنت! كلاهما قطرات ماء متكاثفة، لكن الضباب قريب من الأرض.", no: "تلميح: كلاهما من قطرات ماء. أين يتكوّن كل منهما؟" } },
+    { t: "المراحل على الشكل", s: ["W1", "W2", "W3", "W4"], say: "هذا شكل دورة الماء دون أسماء. ضع كل مرحلة في مكانها الصحيح.",
+      html: `<p>تصف <b>دورة الماء</b> حركة الماء المستمرة بين سطح الأرض والغلاف الجوي (ص 18).</p><p>انظر إلى الأسهم البرتقالية: أين يصعد الماء؟ وأين يتجمّع؟ وأين يسقط؟ وأين يجري؟</p>`,
+      fig: `<img src="../img/cycle_blank.jpg" alt="شكل دورة الماء دون أسماء المراحل">`,
+      act: { type: "sort", q: "اسحب اسم كل مرحلة إلى وصف مكانها في الشكل", bins: ["السهم الصاعد من البحر", "عند الغيمة البيضاء في الأعلى", "تحت الغيمة الرمادية", "على الأرض نحو البحر"],
+        items: [["التبخّر", 0], ["التكاثف", 1], ["الهطول", 2], ["الجريان السطحي", 3]], ok: "ممتاز! وضعت المراحل الأربع في أماكنها.", no: "انظر إلى الشكل: أين يحدث ذلك؟" } },
+    { t: "المحاكاة والواقع المعزز", s: ["W6"], say: "جرّب المحاكاة: غيّر حرارة الشمس ولاحظ ماذا يحدث للتبخّر والغيوم والمطر.",
+      html: `<p>افتح المحاكاة، وغيّر شدّة الشمس، وراقب كمية البخار والغيوم.</p>
+        <div class="ext"><a href="https://sammartano.science/simulations/water-cycle/" target="_blank" rel="noopener"><b>🧪 محاكاة دورة الماء</b><span>sammartano.science — جرّب تغيير الحرارة</span></a>
+        <a href="https://studio.assemblrworld.com/en/creation/-VGy4s9AeP9SlvupZigy" target="_blank" rel="noopener"><b>📱 واجهة دورة الماء ثلاثية الأبعاد</b><span>Assemblr — كائنات تعليمية بالواقع المعزز</span></a></div>`,
+      fig: `<img src="../img/cycle.jpg" alt="شكل دورة الماء">`,
+      act: { type: "mcq", q: "في المحاكاة: إذا زادت حرارة الشمس، ماذا يحدث؟", o: ["يزيد التبخّر، فتتكوّن غيوم أكثر", "يقلّ التبخّر", "لا يتغيّر شيء"], c: 0,
+        ok: "استنتاج علمي! الشمس محرّك دورة الماء.", no: "جرّب في المحاكاة مرة أخرى: ماذا يحدث للبخار عندما تزيد الحرارة؟" } },
+    { t: "رتّب رحلة القطرة", s: ["W5"], say: "أنت الآن مستكشف غيوم! رتّب رحلة القطرة من البحر وإليه.",
+      html: `<p>دورة الماء <b>مستمرة</b>: تبدأ من البحر، وتعود إليه، ثم تتكرّر.</p><p>تذكّر: لا غيوم دون بخار، ولا مطر دون غيوم.</p>`,
+      fig: `<img src="../img/mission.jpg" alt="رحلة القطرة في دورة الماء">`,
+      act: { type: "order", q: "المس المراحل بالترتيب الصحيح", items: ["التبخّر", "التكاثف", "الهطول", "الجريان السطحي"],
+        ok: "رائع! تبخّر ← تكاثف ← هطول ← جريان سطحي، ثم تعود الدورة.", no: "ابدأ بالمرحلة التي تبدأ من البحر بحرارة الشمس. اضغط «من جديد»." } }
+  ]
+};
+}
+</script>
+<script src="../assets/stations.js"></script>
+</body>
+</html>

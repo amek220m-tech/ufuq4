@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدرسة القطرات — رحلة نَدى</title>
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+.simbox{display:grid;gap:10px;justify-items:center}.simbox svg{width:100%;max-width:520px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.therm{display:flex;gap:10px;align-items:center;font-weight:700}
+</style>
+</head>
+<body>
+<div id="toast" class="toast" role="status"></div>
+<script src="../assets/art.js"></script>
+<script src="../assets/nada.js"></script>
+<script>
+{
+const A = ART, T = A.T;
+const box = (vb, body) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+const skyBg = (w, h) => `<defs><linearGradient id="sb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD9F5"/><stop offset="1" stop-color="#F2FBFF"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#sb)"/>`;
+const states = box("0 0 600 300", `<rect width="600" height="300" fill="#F2FBFF"/>
+  ${[["صلب","🧊",500],["سائل","💧",300],["غاز","♨️",100]].map(([n,e,x]) => `<circle cx="${x}" cy="130" r="80" fill="#fff" stroke="#4FB3F0" stroke-width="5"/>${T(x,152,e,{s:70})}${T(x,260,n,{s:28})}`).join("")}`);
+
+window.ST = {
+  key: "nada-academy-v1", color: "#FF9F43",
+  title: "🟠 مدرسة القطرات",
+  sub: "التعلم باللعب والسقالات: ست محطات قصيرة، في كل محطة فكرة ونشاط وشارة. اضغط «استمع» لتسمع الشرح.",
+  check: { href: "check/", label: "اختبار مدرسة القطرات" },
+  stations: [
+    { t: "ثلج وماء وبخار", s: ["K1.1"], say: "الماء له ثلاثة أشكال! هيا نتعرّف إليها ونرتّبها في صناديقها.",
+      html: `<p>الماء يكون في ثلاث حالات:</p><p>🧊 <b>صلب</b> مثل الثلج والبَرَد.</p><p>💧 <b>سائل</b> مثل ماء البحر والمطر.</p><p>♨️ <b>غاز</b> اسمه <b>بخار الماء</b>، ولا نراه في الهواء.</p>`, fig: states,
+      act: { type: "sort", q: "صنّف البطاقات حسب حالة الماء", bins: ["صلب", "سائل", "غاز"],
+        items: [["مكعب ثلج", 0], ["حبات البَرَد", 0], ["ماء البحر", 1], ["قطرة مطر", 1], ["بخار الإبريق", 2], ["بخار الماء في الهواء", 2]],
+        ok: "رائع! صنّفت حالات الماء الثلاث كلها." } },
+    { t: "الشمس تسخّن", s: ["K1.2"], say: "الشمس تعطينا الضوء والحرارة. المس الشمس لترى ماذا تفعل بالبركة!",
+      html: `<p>☀️ الشمس مصدر <b>الحرارة والضوء</b>.</p><p>أشعتها تسخّن البحار والبرك والأرض في النهار.</p><p>كلما زادت الحرارة، صار الماء أدفأ.</p>`,
+      fig: box("0 0 600 300", `${skyBg(600,300)}<rect y="230" width="600" height="70" fill="#E8D6B0"/>${A.sun(500,80,50,{glow:true,face:true})}<ellipse cx="260" cy="245" rx="150" ry="26" fill="#6FC3EA"/>`),
+      act: { type: "sim", q: "المس الشمس ثلاث مرات، ثم أجب", mount: (el, done, fb) => {
+        let n = 0;
+        const draw = () => el.innerHTML = `<div class="simbox">${box("0 0 600 300", `${skyBg(600,300)}<rect y="230" width="600" height="70" fill="#E8D6B0"/><g id="sunb" style="cursor:pointer">${A.sun(500,80,50 + n * 6,{glow:true,face:true})}</g>
+          <ellipse cx="260" cy="245" rx="${150 - n * 40}" ry="${26 - n * 6}" fill="#6FC3EA"/>${n ? A.vapor(260,230,110,3,n * .3,{c:"#5BB7E0",gap:50}) : ""}
+          <rect x="40" y="40" width="26" height="160" rx="13" fill="#fff" stroke="#999" stroke-width="3"/><rect x="45" y="${190 - n * 45}" width="16" height="${n * 45 + 6}" rx="8" fill="#E8546B"/><circle cx="53" cy="205" r="18" fill="#E8546B"/>`)}
+          <div class="therm">🌡️ الحرارة: ${["معتدلة","دافئة","حارة","حارة جدًّا"][n]}</div>${n >= 3 ? `<div class="opts" style="width:100%"><button class="opt" data-a="0"><i>أ</i>الشمس سخّنت الماء فصار يتبخّر</button><button class="opt" data-a="1"><i>ب</i>الشمس برّدت الماء</button></div>` : ""}</div>`;
+        draw();
+        el.onclick = e => {
+          if (e.target.closest("#sunb") && n < 3) { n++; U.sfx.tap(); draw(); return; }
+          const b = e.target.closest(".opt"); if (!b) return;
+          if (b.dataset.a === "0") { b.classList.add("ok"); fb(true, "صحيح! حرارة الشمس سخّنت الماء، فبدأ يتبخّر وصغرت البركة."); done(true); }
+          else { b.classList.add("no"); fb(false, "انظر إلى مقياس الحرارة: هل ارتفع أم انخفض؟"); }
+        };
+      } } },
+    { t: "أين ذهب الماء؟", s: ["K2.1"], say: "الملابس المبللة تجف في الشمس. لكن أين يذهب الماء الذي كان فيها؟",
+      html: `<p>عندما يسخن الماء <b>يتبخّر</b>: يتحوّل من سائل إلى <b>بخار</b> يصعد إلى الهواء.</p><p>الماء لا يختفي! هو موجود في الهواء، لكننا لا نراه.</p>`,
+      fig: `<img src="../img/q_clothes.jpg" alt="ملابس مبللة على حبل الغسيل في الشمس">`,
+      act: { type: "mcq", q: "جفّت الملابس في الشمس. أين ذهب الماء؟", o: ["اختفى ولم يعد موجودًا", "تبخّر وصار بخارًا في الهواء", "دخل في الحبل"], c: 1,
+        ok: "أحسنت! الماء تبخّر، وصار بخارًا في الهواء.", no: "تلميح: الماء لا يختفي. بماذا يتحوّل عندما يسخن؟" } },
+    { t: "البرودة تصنع قطرات", s: ["K2.2"], say: "جرّب معي: ضع الثلج في الكوب، وراقب السطح الخارجي!",
+      html: `<p>عندما يبرد بخار الماء يتحوّل إلى <b>قطرات ماء صغيرة</b>، وهذا اسمه <b>التكاثف</b>.</p><p>وإذا برد الماء السائل كثيرًا يتجمّد ويصير <b>ثلجًا</b>.</p>`,
+      fig: `<img src="../img/q_glass.jpg" alt="كوب ماء مثلج عليه قطرات من الخارج">`,
+      act: { type: "sim", q: "اضغط «ضع الثلج» وانتظر، ثم أجب", mount: (el, done, fb) => {
+        let ice = false;
+        const draw = () => el.innerHTML = `<div class="simbox">${box("0 0 600 280", `<rect width="600" height="280" fill="#F2FBFF"/><rect y="235" width="600" height="45" fill="#C98B4E"/>
+          <path d="M230,50 h140 l-14,185 h-112z" fill="#DDF3FF" stroke="#7FC8E8" stroke-width="5"/><path d="M238,100 h124 l-10,132 h-104z" fill="#4CC3EE" opacity=".7"/>
+          ${ice ? [[265,80,-10],[315,70,15],[285,125,5]].map(([x,y,r]) => `<rect x="${x-18}" y="${y}" width="34" height="32" rx="5" fill="#EAF9FF" stroke="#9FD8F0" stroke-width="3" transform="rotate(${r} ${x} ${y})"/>`).join("") + [[236,120],[238,170],[362,140],[356,200],[244,210],[366,95]].map(([x,y]) => `<path d="M${x},${y} q-6,12 0,16 q6,-4 0,-16z" fill="#2AA3DD"/>`).join("") : ""}
+          ${A.vapor(470,200,120,3,.4,{c:"#9AA9B8",gap:34})}${T(470,250,"بخار في الهواء",{s:18})}`)}
+          ${!ice ? `<button class="btn small" id="ice">🧊 ضع الثلج</button>` : `<div class="opts" style="width:100%"><button class="opt" data-a="0"><i>أ</i>من داخل الكوب</button><button class="opt" data-a="1"><i>ب</i>بخار الهواء برد عند الكوب فصار قطرات</button></div>`}</div>`;
+        draw();
+        el.onclick = e => {
+          if (e.target.closest("#ice")) { ice = true; U.sfx.tap(); draw(); U.toast("انظر! ظهرت قطرات على الكوب من الخارج"); return; }
+          const b = e.target.closest(".opt"); if (!b) return;
+          if (b.dataset.a === "1") { b.classList.add("ok"); fb(true, "ممتاز! هذا هو التكاثف: البخار يبرد فيصير قطرات."); done(true); }
+          else { b.classList.add("no"); fb(false, "الكوب مغلق ولا يتسرّب منه الماء. من أين جاء الماء إذن؟ من الهواء!"); }
+        };
+      } } },
+    { t: "أولًا، ثم، أخيرًا", s: ["S1.1", "S2.1"], say: "العلماء يرتّبون الأحداث. ماذا يحدث لمكعب الثلج إذا تركناه في الشمس؟",
+      html: `<p>نرتّب ما يحدث: <b>أولًا</b> ثم <b>بعد ذلك</b> ثم <b>أخيرًا</b>.</p><p>والحرارة <b>سبب</b>، والذوبان والتبخّر <b>نتيجة</b>.</p>`,
+      fig: `<img src="../img/q_melt.jpg" alt="مكعب ثلج يذوب تدريجيًا">`,
+      act: { type: "order", q: "رتّب ما يحدث لمكعب ثلج في الشمس (المس البطاقات بالترتيب)", items: ["مكعب ثلج صلب", "ماء سائل", "بخار يصعد إلى الهواء"],
+        ok: "أحسنت! ثلج ← ماء ← بخار، والسبب هو حرارة الشمس.", no: "ابدأ بالثلج الصلب، ثم يذوب، ثم يتبخّر. اضغط «من جديد»." } },
+    { t: "أتتبّع الأسهم", s: ["S3.1", "K3.1"], say: "الأسهم تخبرنا إلى أين يذهب الماء. تتبّع السهم الخارج من الغيمة!",
+      html: `<p>في الأشكال العلمية نتبع <b>السهم</b> من بدايته إلى رأسه.</p><p>☁️ الغيوم فيها قطرات ماء، ومنها يسقط <b>المطر</b> على الأرض.</p>`,
+      fig: `<img src="../img/cycle.jpg" alt="شكل دورة الماء بالأسهم">`,
+      act: { type: "mcq", q: "في الشكل: السهم الخارج من الغيمة الرمادية يتجه إلى...", o: ["الشمس", "الأرض (الهطول)", "غيمة أخرى"], c: 1,
+        ok: "صحيح! من الغيمة يهطل الماء إلى الأرض.", no: "تتبّع السهم البرتقالي تحت الغيمة الرمادية: إلى أين يشير رأسه؟" } }
+  ]
+};
+}
+</script>
+<script src="../assets/stations.js"></script>
+</body>
+</html>
