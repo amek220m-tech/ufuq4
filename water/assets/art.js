@@ -3,7 +3,7 @@
 window.ART = (() => {
   let uid = 0;
   const id = p => p + (++uid);
-  const T = (x, y, t, o = {}) => `<text x="${x}" y="${y}" font-family="Cairo,sans-serif" font-weight="${o.w || 700}" font-size="${o.s || 22}" fill="${o.c || "#0B2A44"}" text-anchor="${o.a || "middle"}"${o.st ? ` stroke="${o.st}" stroke-width="${o.sw || 6}" paint-order="stroke" stroke-linejoin="round"` : ""}${o.op != null ? ` opacity="${o.op}"` : ""}>${t}</text>`;
+  const T = (x, y, t, o = {}) => `<text x="${x}" y="${y}" font-family="Cairo,sans-serif" font-weight="${o.w || 700}" font-size="${o.s || 22}" fill="${o.c || "#0B2A44"}" text-anchor="${o.a || "middle"}" direction="rtl" unicode-bidi="embed"${o.st ? ` stroke="${o.st}" stroke-width="${o.sw || 6}" paint-order="stroke" stroke-linejoin="round"` : ""}${o.op != null ? ` opacity="${o.op}"` : ""}>${t}</text>`;
 
   /* ---------- نَدى: قطرة الماء المرشدة ---------- */
   function nada(x, y, s = 1, o = {}) {
