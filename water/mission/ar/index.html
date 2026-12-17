@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>مختبر القطرة المعزز (WebAR) — رحلة نَدى</title>
+<meta name="description" content="نشاط واقع معزز عبر المتصفح لتلاميذ الصف الثالث: يظهر مجسم دورة الماء فوق بطاقة مطبوعة، ويقود التلميذ القطرة نَدى في مراحل التبخر والتكاثف والهطول والجريان السطحي.">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+#brief .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:20px;align-items:center}
+#brief h1{font-size:clamp(28px,5vw,44px);font-weight:900;color:var(--orb)}
+#brief .lead{color:var(--mute);margin:6px 0 14px}
+#brief img.mk{width:100%;max-width:240px;background:#fff;border-radius:14px;justify-self:center}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
+.roles div{background:var(--sp2);border:1px solid var(--line);border-radius:16px;padding:12px 16px}.roles b{color:var(--orb);font-size:18px}.roles ul{margin:6px 0 0;padding-inline-start:20px;color:var(--mute);font-size:15px}
+.steps4{counter-reset:s;display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}
+.steps4 li{counter-increment:s;display:flex;gap:10px;align-items:center;background:var(--sp2);border-radius:14px;padding:8px 12px}
+.steps4 li:before{content:counter(s);display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--orb);color:#14243A;font-weight:900}
+.go{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.note{color:var(--mute);font-size:14px}
+@media(max-width:760px){#brief .hero{grid-template-columns:1fr}}
+#hud{position:fixed;inset:0;z-index:20;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:10px}
+#hud>*{pointer-events:auto}
+.panel{background:#08263DE6;border:1px solid var(--line);border-radius:18px;padding:10px 14px;backdrop-filter:blur(4px);max-width:760px;margin:0 auto;width:100%}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.ptop b{color:var(--orb)}
+.pdots{display:flex;gap:5px}.pdots i{width:30px;height:8px;border-radius:5px;background:var(--sp3)}.pdots i.on{background:var(--ok)}
+#task{font-size:clamp(17px,2.6vw,21px);font-weight:700;margin:6px 0 2px}#status{font-size:14px;color:var(--mute)}
+.qopts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.qopts button{flex:1 1 150px;min-height:48px;border-radius:14px;background:var(--sp);border:2px solid var(--line);font-weight:700;font-size:16px}
+.qopts button.ok{border-color:var(--ok);background:#163F35}.qopts button.no{border-color:var(--no);background:#40202C}
+#scanHint{position:fixed;inset:0;z-index:15;display:grid;place-items:center;pointer-events:none}
+#scanHint div{border:4px dashed #4FD1E8AA;border-radius:24px;width:min(60vw,300px);aspect-ratio:1;display:grid;place-items:center;color:#4FD1E8;font-weight:900;text-align:center;padding:10px;background:#08263D55}
+#done{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#08263DF0;padding:16px}
+#dG svg{width:90px;height:104px}
+a-scene{position:fixed!important;inset:0}
+</style>
+<script src="../../../lib/aframe-v1.4.2.min.js"></script>
+</head>
+<body>
+<section id="brief" class="wrap">
+  <div class="topbar" id="top"></div>
+  <div class="hero">
+    <div>
+      <h1>💧 مختبر القطرة المعزز (WebAR)</h1>
+      <p class="lead">نشاط الهدف التعليمي · يظهر مجسّم دورة الماء فوق «بطاقة القطرة» على طاولتك، وتقود نَدى في رحلتها: تختار المرحلة التالية بالترتيب، وتشاهد ما يحدث، وتحلّل السبب.</p>
+      <div class="guide"><div id="g"></div><div class="bubble" id="gMsg">اطبع «بطاقة القطرة» أو افتحها على جهاز آخر، ثم وجّه الكاميرا إليها. ستظهر البحر والشمس والجبل والغيمة فوقها!</div></div>
+    </div>
+    <img class="mk" src="../marker/marker.png" alt="بطاقة القطرة: علامة الواقع المعزز">
+  </div>
+  <div class="roles">
+    <div><b>دور التلميذ (ثنائيات)</b><ul><li>الموجّه: يمسك الجهاز ويوجّه الكاميرا إلى البطاقة ويتحرك حولها.</li><li>المحلّل: يقرأ السؤال، ويختار المرحلة التالية، ويسجّل ما لاحظه في ورقة الملاحظات.</li><li>يتبادلان الدورين بعد المرحلة الثانية.</li></ul></div>
+    <div><b>دور المعلم</b><ul><li>يتأكد من الإضاءة والبطاقات وإذن الكاميرا.</li><li>يتجول ويسأل: «ماذا حدث؟ ولماذا؟» دون إعطاء الإجابة.</li><li>يوجّه من تعطلت كاميرته إلى العرض ثلاثي الأبعاد.</li></ul></div>
+  </div>
+  <ol class="steps4">
+    <li>وجّه الكاميرا إلى بطاقة القطرة حتى يظهر المجسّم.</li>
+    <li>نَدى في البحر: اختر المرحلة التالية في رحلتها، وشاهد ما يحدث في المجسّم.</li>
+    <li>أجب عن سؤال التحليل في كل مرحلة لتربح ختمها.</li>
+    <li>بعد المراحل الأربع انتقل إلى «اختبار المستكشف المعتمد».</li>
+  </ol>
+  <div class="go">
+    <button class="btn" id="goAR">ابدأ بالواقع المعزز</button>
+    <button class="btn ghost" id="go3D">لا توجد كاميرا؟ العرض ثلاثي الأبعاد (بديل)</button>
+    <a class="btn ghost" href="../marker/card.html">بطاقة القطرة للطباعة</a>
+    <a class="btn ghost" href="../">العودة إلى المهمة الكبرى</a>
+  </div>
+  <p class="note">يحتاج الواقع المعزز إلى السماح باستخدام الكاميرا. المجسّم نموذج مبسّط وليس بالمقياس الحقيقي.</p>
+</section>
+
+<div id="stage"></div>
+<div id="scanHint" hidden><div>وجّه الكاميرا إلى<br>بطاقة القطرة</div></div>
+<div id="hud" hidden>
+  <div class="panel">
+    <div class="ptop"><b id="stepName">رحلة نَدى</b><div class="pdots" id="pdots"></div><span><button class="say" id="hSay"></button> <button class="say" id="hExit">خروج</button></span></div>
+    <div id="task"></div><div id="status"></div>
+  </div>
+  <div class="panel"><div id="hfb" aria-live="polite"></div><div id="hq"></div></div>
+</div>
+<div id="done" hidden><div class="card" style="max-width:560px;text-align:center"><div id="dG"></div><h2 style="font-size:30px;font-weight:900;color:var(--orb);margin:8px 0">أكملت رحلة نَدى!</h2>
+  <p style="color:var(--mute)">حلّلت مراحل دورة الماء الأربع بالترتيب: تبخّر ← تكاثف ← هطول ← جريان سطحي، ثم تبدأ الرحلة من جديد.</p>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" href="../check/">اختبار المستكشف المعتمد</a><button class="btn ghost" id="again">العودة إلى المجسّم</button></div></div></div>
+<div id="toast" class="toast" role="status"></div>
+
+<script src="../../assets/art.js"></script>
+<script src="../../assets/nada.js"></script>
+<script>
+{
+const {$, esc, sfx, speak, hush, toast} = U;
+U.topbar($("top"), "../"); $("g").innerHTML = U.guide("happy"); $("dG").innerHTML = U.guide("happy");
+$("hSay").innerHTML = U.sayIcon + "استمع";
+
+const ST = [
+  { n: "التبخّر", q: "لماذا صعدت نَدى إلى أعلى؟", o: ["لأن حرارة الشمس حوّلتها من ماء سائل إلى بخار خفيف", "لأن الرياح حملتها وهي قطرة", "لأنها تجمّدت"], c: 0,
+    see: "شاهد: الشمس تسخّن البحر، وخيوط البخار تصعد ومعها نَدى." },
+  { n: "التكاثف", q: "ماذا حدث لبخار الماء في الأعلى؟", o: ["سخن أكثر فاختفى", "برد فتكاثف قطرات صغيرة تجمّعت غيمة", "سقط فورًا على البحر"], c: 1,
+    see: "شاهد: الغيمة تكبر وتتحرك نحو الجبل وتصبح رمادية." },
+  { n: "الهطول", q: "لماذا سقطت القطرات من الغيمة؟", o: ["لأن الغيمة امتلأت بالقطرات فثقلت وسقطت مطرًا", "لأن الشمس دفعتها", "لأن الجبل جذبها كالمغناطيس"], c: 0,
+    see: "شاهد: المطر يهطل على الجبل، ونَدى تسقط معه." },
+  { n: "الجريان السطحي", q: "إلى أين جرت نَدى بعد سقوطها على الجبل؟", o: ["صعدت إلى الغيمة مباشرة", "بقيت على الجبل إلى الأبد", "جرت مع النهر على سطح الأرض حتى البحر"], c: 2,
+    see: "شاهد: نَدى تجري في النهر نازلة إلى البحر." }
+];
+const KEY = "nada-ar-v1";
+const S = U.load(KEY, { stage: 0, stamps: [] });
+if (S.stamps.length > S.stage) S.stamps = S.stamps.slice(0, S.stage);
+
+/* بطاقات النص العربي على Canvas (حروف متصلة) */
+function label(t, col = "#EAF7FF") {
+  const c = document.createElement("canvas"); c.width = 360; c.height = 80; const x = c.getContext("2d");
+  x.fillStyle = "#08263DCC"; x.beginPath(); if (x.roundRect) x.roundRect(4, 4, 352, 72, 36); else x.rect(4, 4, 352, 72); x.fill();
+  x.fillStyle = col; x.font = "700 38px Cairo, Tahoma, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.direction = "rtl"; x.fillText(t, 180, 44);
+  return c.toDataURL();
+}
+AFRAME.registerComponent("face-cam", { init() { this.q = new THREE.Quaternion(); this.p = new THREE.Quaternion(); },
+  tick() { const cam = this.el.sceneEl.camera; if (!cam) return; cam.getWorldQuaternion(this.q); this.el.object3D.parent.getWorldQuaternion(this.p); this.el.object3D.quaternion.copy(this.p.invert().multiply(this.q)); } });
+
+function worldHTML() {
+  const puffs = [0, 1, 2].map(i => `<a-sphere class="puff" radius=".05" position="${(.35 + i * .12).toFixed(2)} .2 ${(.1 - i * .08).toFixed(2)}" material="color:#FFFFFF;opacity:.0;transparent:true"></a-sphere>`).join("");
+  const rain = Array.from({ length: 22 }, (_, i) => `<a-cylinder class="rain" radius=".008" height=".07" position="${(-.7 + (i % 11) * .05).toFixed(2)} 1 ${(-.12 + Math.floor(i / 11) * .18).toFixed(2)}" color="#2AA3DD" visible="false"></a-cylinder>`).join("");
+  return `<a-entity id="world" scale=".55 .55 .55">
+    <a-box position="-.45 .05 0" width=".9" height=".1" depth="1" color="#5DBB63"></a-box>
+    <a-box position=".5 .03 0" width="1" height=".06" depth="1" material="color:#1E88C8;opacity:.92;transparent:true"></a-box>
+    <a-cone position="-.6 .4 -.18" radius-bottom=".3" radius-top="0" height=".6" color="#7C6A9E"></a-cone>
+    <a-cone position="-.6 .62 -.18" radius-bottom=".09" radius-top="0" height=".16" color="#FFFFFF"></a-cone>
+    <a-box position="-.25 .105 .25" width=".55" height=".01" depth=".07" rotation="0 -18 0" color="#2AA3DD"></a-box>
+    <a-cylinder position="-.15 .2 .38" radius=".015" height=".2" color="#8D6239"></a-cylinder><a-sphere position="-.15 .32 .38" radius=".07" color="#2E9E5B"></a-sphere>
+    <a-sphere id="sun" position=".75 1.25 -.3" radius=".14" material="color:#FFD23F;shader:flat"></a-sphere>
+    <a-sphere position=".75 1.25 -.3" radius=".22" material="color:#FFE08A;shader:flat;opacity:.3;transparent:true"></a-sphere>
+    <a-entity id="cloud" position=".1 1.05 0">
+      <a-sphere class="cl" radius=".12" position="0 0 0" color="#FFFFFF"></a-sphere><a-sphere class="cl" radius=".09" position=".12 -.02 0" color="#FFFFFF"></a-sphere>
+      <a-sphere class="cl" radius=".09" position="-.12 -.02 0" color="#FFFFFF"></a-sphere><a-sphere class="cl" radius=".08" position="0 -.02 .08" color="#FFFFFF"></a-sphere></a-entity>
+    ${puffs}${rain}
+    <a-entity id="nada" position=".5 .14 .15">
+      <a-sphere radius=".06" position="0 0 0" material="color:#4CC3EE;opacity:.95;transparent:true"></a-sphere>
+      <a-cone radius-bottom=".052" radius-top="0" height=".08" position="0 .06 0" material="color:#4CC3EE;opacity:.95;transparent:true"></a-cone>
+      <a-sphere radius=".012" position="-.02 .01 .055" color="#0B2A44"></a-sphere><a-sphere radius=".012" position=".02 .01 .055" color="#0B2A44"></a-sphere></a-entity>
+    <a-image face-cam id="lbl" src="${label("نَدى في البحر")}" width=".9" height=".2" position="0 1.55 0"></a-image>
+  </a-entity>`;
+}
+
+/* حركة المجسّم */
+const P = { home: [.5, .14, .15], evap: [.45, .95, 0], cond: [-.45, 1.05, 0], rain: [-.55, .45, .1], run: [.1, .14, .3] };
+let anim = null, t0 = 0;
+function lerp(a, b, k) { return a.map((v, i) => v + (b[i] - v) * k); }
+function setPos(el, p) { el.setAttribute("position", p.map(v => v.toFixed(3)).join(" ")); }
+function play(i, done) {
+  const nada = $("nada"), cloud = $("cloud"); t0 = performance.now(); cancelAnimationFrame(anim);
+  const from = i === 0 ? P.home : i === 1 ? P.evap : i === 2 ? P.cond : P.rain;
+  const to = [P.evap, P.cond, P.rain, P.home][i];
+  const D = 3200;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / D), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    let p = lerp(from, to, e);
+    if (i === 3) p = k < .5 ? lerp(P.rain, P.run, e * 2) : lerp(P.run, P.home, (e - .5) * 2);
+    setPos(nada, p);
+    nada.querySelectorAll("a-sphere,a-cone").forEach((m, j) => { if (j < 2) m.setAttribute("material", "opacity", i === 0 ? (1 - .6 * e).toFixed(2) : i === 1 ? (.4 + .6 * e).toFixed(2) : .95); });
+    document.querySelectorAll(".puff").forEach((pf, j) => { const show = i === 0; const ph = (k * 1.5 + j / 3) % 1; pf.setAttribute("material", "opacity", show ? (Math.sin(ph * Math.PI) * .8).toFixed(2) : 0); if (show) pf.object3D.position.y = .2 + ph * .7; });
+    if (i === 1) { cloud.object3D.position.set(.1 + (-.55) * e, 1.05, 0); cloud.object3D.scale.setScalar(1 + .5 * e); cloud.querySelectorAll(".cl").forEach(c => c.setAttribute("color", e > .6 ? "#9FB0C2" : "#FFFFFF")); }
+    document.querySelectorAll(".rain").forEach((r, j) => { r.setAttribute("visible", i === 2); if (i === 2) r.object3D.position.y = .95 - (((k * 3) + j * .13) % 1) * .8; });
+    if (k < 1) anim = requestAnimationFrame(step); else { if (i === 3) { cloud.object3D.position.set(.1, 1.05, 0); cloud.object3D.scale.setScalar(1); cloud.querySelectorAll(".cl").forEach(c => c.setAttribute("color", "#FFFFFF")); } done && done(); }
+  };
+  anim = requestAnimationFrame(step);
+}
+
+/* واجهة المهام */
+const ORDER = [2, 0, 3, 1];
+let phase = "choose";
+function dots() { $("pdots").innerHTML = ST.map((s, i) => `<i class="${S.stamps.includes(i) ? "on" : ""}"></i>`).join(""); }
+function hud() {
+  dots(); $("hfb").innerHTML = "";
+  if (S.stage >= 4 && S.stamps.length >= 4) { $("task").textContent = "أكملت الرحلة! دورة الماء مستمرة."; $("hq").innerHTML = ""; $("done").hidden = false; sfx.win(); return; }
+  if (phase === "choose") {
+    $("task").textContent = S.stage === 0 ? "نَدى في البحر والشمس تسطع. ما المرحلة التالية في رحلتها؟" : `نَدى في مرحلة «${ST[S.stage - 1].n}». ما المرحلة التالية؟`;
+    $("hq").innerHTML = `<div class="qopts">${ORDER.map(i => `<button data-i="${i}">${ST[i].n}</button>`).join("")}</div>`;
+  } else {
+    const s = ST[S.stage - 1];
+    $("task").textContent = s.q;
+    $("hq").innerHTML = `<div class="qopts">${s.o.map((o, j) => `<button data-j="${j}">${esc(o)}</button>`).join("")}</div>`;
+  }
+}
+$("hq").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (phase === "choose") {
+    const i = +b.dataset.i;
+    if (i !== S.stage) { b.classList.add("no"); sfx.no(); $("hfb").innerHTML = `<div class="fb no">ليس الآن. فكّر: ماذا يحدث لنَدى أولًا ${S.stage === 0 ? "عندما تسخّنها الشمس؟" : "بعد مرحلة «" + ST[S.stage - 1].n + "»؟"}</div>`; return; }
+    b.classList.add("ok"); sfx.ok(); $("hq").innerHTML = ""; $("status").textContent = ST[i].see;
+    $("lbl").setAttribute("src", label(ST[i].n, "#FFD166"));
+    play(i, () => { S.stage = i + 1; U.save(KEY, S); phase = "answer"; hud(); });
+  } else {
+    const s = ST[S.stage - 1], j = +b.dataset.j;
+    if (j === s.c) { b.classList.add("ok"); sfx.ok(); if (!S.stamps.includes(S.stage - 1)) S.stamps.push(S.stage - 1); U.save(KEY, S);
+      toast(`💧 ربحت ختم «${s.n}»`); phase = "choose"; setTimeout(hud, 700); }
+    else { b.classList.add("no"); sfx.no(); $("hfb").innerHTML = `<div class="fb no">شاهد المجسّم مرة أخرى: ${esc(s.see)}</div>`; }
+  }
+});
+$("hSay").onclick = () => speak($("task").textContent + ". " + [...$("hq").querySelectorAll("button")].map(b => b.textContent).join(". "));
+$("hExit").onclick = () => location.reload();
+$("again").onclick = () => { $("done").hidden = true; S.stage = 0; S.stamps = []; U.save(KEY, S); phase = "choose"; setPos($("nada"), P.home); $("lbl").setAttribute("src", label("نَدى في البحر")); hud(); };
+
+let scene = null;
+async function launch(m) {
+  try { await document.fonts.load("700 38px Cairo"); } catch (e) {}
+  sfx.tap(); hush();
+  $("brief").hidden = true; $("hud").hidden = false; document.body.style.overflow = "hidden";
+  const common = `vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false"`;
+  if (m === "ar") {
+    if (!window.THREEx) { $("status").textContent = "جارٍ تحميل الواقع المعزز…"; await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "../../../lib/aframe-ar-3.4.5.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }).catch(() => toast("تعذّر تحميل مكتبة الواقع المعزز")); }
+    document.documentElement.style.background = "transparent"; document.body.style.background = "transparent";
+    $("stage").innerHTML = `<a-scene embedded ${common} renderer="logarithmicDepthBuffer: true; alpha: true; antialias: true"
+        arjs="sourceType: webcam; cameraParametersUrl: ../../../lib/camera_para.dat; debugUIEnabled: false; detectionMode: mono; trackingMethod: best">
+      <a-entity light="type: ambient; intensity: .7"></a-entity><a-entity light="type: directional; intensity: .6" position="1 2 1"></a-entity>
+      <a-marker id="mk" type="pattern" url="../marker/nada.patt" smooth="true" smoothCount="6" emitevents="true">${worldHTML()}</a-marker>
+      <a-entity camera></a-entity></a-scene>`;
+    $("scanHint").hidden = false;
+    setTimeout(() => { const mk = $("mk"); if (!mk) return;
+      mk.addEventListener("markerFound", () => { $("scanHint").hidden = true; $("status").textContent = "البطاقة مرئية — اختر المرحلة التالية من الأسفل."; });
+      mk.addEventListener("markerLost", () => { $("scanHint").hidden = false; $("status").textContent = "فُقدت البطاقة، وجّه الكاميرا إليها مرة أخرى."; }); }, 300);
+    $("status").textContent = "اسمح باستخدام الكاميرا، ثم وجّهها إلى بطاقة القطرة.";
+  } else {
+    $("stage").innerHTML = `<a-scene embedded ${common} background="color: #08263D" renderer="antialias: true">
+      <a-entity id="rig" rotation="-25 0 0"><a-entity camera="fov: 55" position="0 .45 ${(innerWidth / innerHeight < 1 ? 2.6 * Math.min(1.7, .8 / (innerWidth / innerHeight)) : 2.2).toFixed(2)}" look-controls="enabled: false" wasd-controls="enabled: false"></a-entity></a-entity>
+      <a-entity light="type: ambient; intensity: .7"></a-entity><a-entity light="type: directional; intensity: .7" position="1 2 1"></a-entity>
+      <a-entity id="spin" position="0 -.35 0" scale="1.6 1.6 1.6">${worldHTML()}</a-entity></a-scene>`;
+    $("status").textContent = "عرض ثلاثي الأبعاد (بديل): اسحب لتدوير المجسّم.";
+    let down = false, x0 = 0, rot = 0;
+    $("stage").addEventListener("pointerdown", e => { down = true; x0 = e.clientX; });
+    addEventListener("pointermove", e => { if (!down) return; rot -= (e.clientX - x0) * .4; x0 = e.clientX; const sp = $("spin"); if (sp) sp.setAttribute("rotation", `0 ${rot} 0`); });
+    addEventListener("pointerup", () => down = false);
+  }
+  scene = $("stage").querySelector("a-scene");
+  const ready = () => { if (S.stage > 0) { const p = [P.evap, P.cond, P.rain, P.home][S.stage - 1]; setPos($("nada"), p); } phase = S.stage > S.stamps.length ? "answer" : "choose"; hud(); };
+  if (scene.hasLoaded) ready(); else scene.addEventListener("loaded", ready);
+}
+$("goAR").onclick = () => {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast("هذا المتصفح لا يدعم الكاميرا، سنفتح العرض ثلاثي الأبعاد."); return launch("3d"); }
+  launch("ar");
+};
+$("go3D").onclick = () => launch("3d");
+if (U.params.get("mode") === "3d") launch("3d");
+}
+</script>
+</body>
+</html>
